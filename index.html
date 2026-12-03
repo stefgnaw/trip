@@ -199,9 +199,12 @@ async function lookupFlight(id){
   say('⏳ 查詢中…');
   const num=f.no.replace(/\s+/g,'').toUpperCase(),mk=S.fprov==='market';
   const url=mk?`https://prod.api.market/api/v1/aedbx/aerodatabox/flights/number/${enc(num)}/${f.date}`:`https://aerodatabox.p.rapidapi.com/flights/number/${enc(num)}/${f.date}`;
-  const headers=mk?{'x-api-market-key':S.fkey}:{'X-RapidAPI-Key':S.fkey,'X-RapidAPI-Host':'aerodatabox.p.rapidapi.com'};
+  const key=String(S.fkey).replace(/\s+/g,'');
+  if(/[^\x21-\x7e]/.test(key))return say('金鑰含有中文或特殊字元，請回「設定」重新貼上（只會有英文與數字）');
+  const headers=mk?{'x-api-market-key':key}:{'X-RapidAPI-Key':key,'X-RapidAPI-Host':'aerodatabox.p.rapidapi.com'};
+  let r;
+  try{r=await fetch(url,{headers})}catch(e){return say('連不上查詢服務（'+(e&&e.message||'網路錯誤')+'）。請確認手機有網路、沒開廣告攔截或 VPN，或改按「用 Google 查」手動填寫')}
   try{
-    const r=await fetch(url,{headers});
     if(r.status===204||r.status===404)return say('查無這班飛機（日期可能超出資料涵蓋範圍），請手動填寫');
     if(r.status===400||r.status===401||r.status===403)return say('金鑰無效或尚未訂閱 AeroDataBox，請檢查設定');
     if(r.status===429)return say('本月查詢額度已用完，或查詢太頻繁');
@@ -211,7 +214,7 @@ async function lookupFlight(id){
     if(!pick)return say('查無這班飛機，請手動填寫');
     const ok=applyFlightInfo(f,pick);
     fmsg[id]=ok?'✅ 已自動帶入時刻與機場，請核對':'找到班機，但缺少部分時刻資料，請補填';
-  }catch(e){fmsg[id]='無法連線查詢，請檢查網路'}
+  }catch(e){fmsg[id]='已連線但資料無法解析（'+(e&&e.message||'未知錯誤')+'），請手動填寫'}
   refresh();locate(f.from);locate(f.to);
 }
 function autoDates(){
