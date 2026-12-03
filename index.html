@@ -449,7 +449,7 @@ const TK=1.6;
 const legShort=m=>m==null?'?':(m>=60?`${Math.floor(m/60)}時${m%60?m%60+'分':''}`:`${m}分`);
 function timelineHtml(day,P){
   const items=P.items,st=items.find(x=>x.type==='start'),en=items.find(x=>x.type==='end'),sp=items.filter(x=>x.type==='spot');
-  let a=toMin(day.start)-30,b=a+360;
+  let a=Math.min(480,toMin(day.start)-45),b=1260;
   if(st)a=Math.min(a,st.time-40);
   if(sp.length){a=Math.min(a,sp[0].arrive-30);b=Math.max(b,sp[sp.length-1].leave+30)}
   if(en)b=Math.max(b,en.arrive+40);
