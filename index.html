@@ -242,6 +242,17 @@ const fmtLeg=m=>m==null?'時間未知':(m>=60?`${Math.floor(m/60)} 小時 ${m%60
 /* ---------- 班機 ---------- */
 const flightsDep=day=>S.flights.filter(f=>f.dir==='back'&&f.dep&&day.date&&f.dep.slice(0,10)===day.date).sort((a,b)=>a.dep.localeCompare(b.dep));
 const flightsArr=day=>S.flights.filter(f=>f.dir==='out'&&f.arr&&day.date&&f.arr.slice(0,10)===day.date).sort((a,b)=>a.arr.localeCompare(b.arr));
+function startPoint(day){
+  const m=day.from||'hotel';
+  if(m==='hotel')return {o:day.hotel,kind:'hotel'};
+  if(m==='airport'){
+    const outs=S.flights.filter(f=>f.dir==='out'&&f.to&&f.to.name);
+    const today=flightsArr(day).filter(f=>f.to.name);
+    const f=today.length?today[today.length-1]:outs.slice().sort((a,b)=>(a.arr||'').localeCompare(b.arr||'')).pop();
+    return f?{o:f.to,kind:'airport',f}:null;
+  }
+  return null;
+}
 function endPoint(day){
   const d=flightsDep(day)[0];
   if(d&&d.from.name)return {o:d.from,kind:'airport',f:d};
@@ -254,15 +265,16 @@ function plan(day){
   const items=[];let t=toMin(day.start),arrNote=null;
   const arrs=flightsArr(day);
   if(arrs.length){const a=arrs[arrs.length-1];const m=dtMin(a.arr)+S.arriveBuf*60;if(m>t){t=m;arrNote=a}}
-  items.push({type:'start',time:t,o:day.hotel});
-  let prev=day.hotel;
+  const sp=startPoint(day);
+  if(sp)items.push({type:'start',time:t,o:sp.o,kind:sp.kind});
+  let prev=sp?sp.o:null;
   day.spots.forEach((s,i)=>{
-    const leg=legMin(prev,s,day.mode),arrive=t+(leg??20),leave=arrive+s.hours*60;
+    const leg=prev?legMin(prev,s,day.mode):0,arrive=t+(prev?(leg??20):0),leave=arrive+s.hours*60;
     items.push({type:'spot',s,i,leg,from:prev,arrive,leave});t=leave;prev=s;
   });
   const ep=endPoint(day);let warn=null;
   if(ep){
-    const leg=legMin(prev,ep.o,day.mode),arrive=t+(leg??20);
+    const leg=prev?legMin(prev,ep.o,day.mode):null,arrive=t+(leg??20);
     items.push({type:'end',ep,leg,from:prev,arrive});
     if(ep.kind==='airport'){
       const deadline=dtMin(ep.f.dep)-S.airportBuf*60;
@@ -275,11 +287,11 @@ function plan(day){
 
 /* ---------- 自動排序 ---------- */
 function optimize(day){
-  const h=day.hotel;if(!has(h))return false;
+  const sp=startPoint(day);if(sp&&!has(sp.o))return false;const h=sp?sp.o:null;
   const loc=day.spots.filter(has),rest=day.spots.filter(s=>!has(s));
   if(loc.length<2)return false;
   const ep=endPoint(day);const end=ep&&has(ep.o)?ep.o:null;
-  const cost=o=>{let c=0,p=h;for(const s of o){c+=km(p,s);p=s}if(end)c+=km(p,end);return c};
+  const cost=o=>{let c=0,p=h;for(const s of o){if(p)c+=km(p,s);p=s}if(end)c+=km(p,end);return c};
   let best,bc=Infinity;
   if(loc.length<=8){
     const perm=(arr,k)=>{if(k===arr.length){const c=cost(arr);if(c<bc-1e-9){bc=c;best=arr.slice()}return}
@@ -287,7 +299,7 @@ function optimize(day){
     perm(loc.slice(),0);
   }else{
     let o=[],left=loc.slice(),p=h;
-    while(left.length){let bi=0,bd=Infinity;left.forEach((s,i)=>{const d=km(p,s);if(d<bd){bd=d;bi=i}});p=left.splice(bi,1)[0];o.push(p)}
+    while(left.length){let bi=0,bd=Infinity;left.forEach((s,i)=>{const d=p?km(p,s):i;if(d<bd){bd=d;bi=i}});p=left.splice(bi,1)[0];o.push(p)}
     let improved=true;best=o;bc=cost(o);
     while(improved){improved=false;
       for(let i=0;i<o.length-1;i++)for(let j=i+1;j<o.length;j++){
@@ -369,7 +381,7 @@ function dayRouteUrl(day){
   let dest,wps;
   if(ep){dest=ep.o;wps=stops}else if(stops.length){dest=stops[stops.length-1];wps=stops.slice(0,-1)}else return null;
   const warn=wps.length>9;
-  return {url:navUrl(day.hotel,dest,day.mode,wps.slice(0,9)),warn};
+  const sp=startPoint(day);return {url:navUrl(sp?sp.o:null,dest,day.mode,wps.slice(0,9)),warn};
 }
 
 
@@ -416,8 +428,14 @@ function searchPlaces(q,near){
 
 /* ---------- 畫面元件 ---------- */
 const pills=()=>`<div class="pills">${S.days.map((d,i)=>`<button class="pill ${i===S.cur?'on':''}" data-a="tabDay" data-i="${i}"><b>Day ${i+1}</b><span>${d.date?md(d.date)+' 週'+dowOf(d.date):'未設日期'}</span></button>`).join('')}<button class="pill add" data-a="addDay" aria-label="新增一天">＋</button></div>`;
-const legHtml=(from,to,leg,mode)=>`<div class="legrow"><div class="leg"><span>${MODES[mode].i} ${leg==null?'尚無座標，暫估 20 分':'約 '+fmtLeg(leg)}</span><a class="go" target="_blank" rel="noopener" href="${navUrl(from,to,mode)}">導航 ›</a></div></div>`;
+const legHtml=(from,to,leg,mode)=>!from?`<div class="legrow"><div class="leg"><span>📍 從你目前的位置</span><a class="go" target="_blank" rel="noopener" href="${navUrl(null,to,mode)}">導航 ›</a></div></div>`:`<div class="legrow"><div class="leg"><span>${MODES[mode].i} ${leg==null?'尚無座標，暫估 20 分':'約 '+fmtLeg(leg)}</span><a class="go" target="_blank" rel="noopener" href="${navUrl(from,to,mode)}">導航 ›</a></div></div>`;
 
+function fromNote(day){
+  const m=day.from||'hotel',sp=startPoint(day),st='style="font-size:12.5px;color:var(--mute);margin:-2px 2px 10px"';
+  if(m==='airport')return sp?`<div ${st}>✈️ 從 ${esc(short(sp.o.name))} 出發（取自去程班機的抵達機場）</div>`:`<div ${st}>尚無去程班機的抵達機場，請先到「班機」分頁填寫；目前以第一個景點為起點</div>`;
+  if(m==='none')return `<div ${st}>以第一個景點為起點；導航會從你目前的位置開始</div>`;
+  return '';
+}
 function viewPlan(){
   const day=curDay(),P=plan(day);
   const fresh=!day.hotel.name&&!day.spots.length&&S.days.length===1&&!S.flights.length;
@@ -428,7 +446,10 @@ function viewPlan(){
       <label>📅<input type="date" data-s="day" data-id="${day.id}" data-k="date" value="${esc(day.date)}"></label>
       <label>🕘<input type="time" data-s="day" data-id="${day.id}" data-k="start" value="${esc(day.start)}"></label>
     </div>
-    <button class="stay" data-a="pickHotel"><span class="ic">🏨</span><div><small>住宿（路線起點）</small><b>${stIcon(day.hotel)}${esc(day.hotel.name||'點此設定住宿地點')}</b></div><span class="go">›</span></button>
+    <div style="font-size:12px;color:var(--mute);margin:0 2px 6px">今天從哪裡出發</div>
+    <div class="seg">${[['hotel','🏨 住宿'],['airport','✈️ 機場'],['none','不指定']].map(([k,t])=>`<button class="${(day.from||'hotel')===k?'on':''}" data-a="from" data-v="${k}">${t}</button>`).join('')}</div>
+    ${fromNote(day)}
+    <button class="stay" data-a="pickHotel"><span class="ic">🏨</span><div><small>${(day.from||'hotel')==='hotel'?'住宿（路線起點）':'住宿（用於「最後回住宿」）'}</small><b>${stIcon(day.hotel)}${esc(day.hotel.name||'點此設定住宿地點')}</b></div><span class="go">›</span></button>
     <div class="seg">${Object.entries(MODES).map(([k,v])=>`<button class="${day.mode===k?'on':''}" data-a="mode" data-v="${k}">${v.i} ${v.n}</button>`).join('')}</div>
     <div class="chips">
       <button class="chip ${day.auto?'on':''}" data-a="toggle" data-k="auto">✨ 自動排序</button>
@@ -439,7 +460,7 @@ function viewPlan(){
   const body=P.items.filter(it=>it.type!=='end');
   const endIt=P.items.find(it=>it.type==='end');
   let html=body.map((it,idx)=>{
-    if(it.type==='start')return `<div class="node first"><i class="num h">🏨</i><div class="spot plain"><b>${fmt(it.time)} 從住宿出發</b><small>${esc(day.hotel.name||'尚未設定住宿地點')}${P.arrNote?' · 已配合班機 '+esc(P.arrNote.no)+' 落地時間順延':''}</small></div></div>`;
+    if(it.type==='start')return `<div class="node first"><i class="num h">${it.kind==='airport'?'✈':'🏨'}</i><div class="spot plain"><b>${fmt(it.time)} ${it.kind==='airport'?'從機場出發':'從住宿出發'}</b><small>${esc(it.kind==='airport'?short(it.o.name):(day.hotel.name||'尚未設定住宿地點'))}${P.arrNote?' · 已配合班機 '+esc(P.arrNote.no)+' 落地時間順延':''}</small></div></div>`;
     const s=it.s;
     return legHtml(it.from,s,it.leg,day.mode)+`<div class="node"><i class="num">${it.i+1}</i><div class="spot">
       <div class="spot-top"><div class="spot-t"><b>${stIcon(s)}${esc(s.name)}</b><small>${fmt(it.arrive)} – ${fmt(it.leave)}</small></div><button class="more" data-a="spotMenu" data-id="${s.id}" aria-label="更多">⋯</button></div>
@@ -495,7 +516,7 @@ function viewSettings(){
 /* ---------- 地圖 ---------- */
 function sketch(day){
   const pts=[];
-  if(has(day.hotel))pts.push({o:day.hotel,l:'🏨',c:'#17262b'});
+  {const sp=startPoint(day);if(sp&&has(sp.o))pts.push({o:sp.o,l:sp.kind==='airport'?'✈':'🏨',c:'#17262b'})}
   day.spots.forEach((s,i)=>{if(has(s))pts.push({o:s,l:String(i+1),c:'#0f8b7d'})});
   const ep=endPoint(day);if(ep&&has(ep.o))pts.push({o:ep.o,l:ep.kind==='airport'?'✈':'🏨',c:'#2563eb'});
   if(pts.length<2)return '';
@@ -522,7 +543,7 @@ function ensureLeaflet(){
 async function drawMap(){
   const el=$('#map');if(!el)return;
   const day=curDay(),ep=endPoint(day),pts=[];
-  if(has(day.hotel))pts.push({o:day.hotel,l:'🏨',c:'h'});
+  {const sp=startPoint(day);if(sp&&has(sp.o))pts.push({o:sp.o,l:sp.kind==='airport'?'✈':'🏨',c:'h'})}
   day.spots.forEach((s,i)=>{if(has(s))pts.push({o:s,l:String(i+1),c:''})});
   if(ep&&has(ep.o))pts.push({o:ep.o,l:ep.kind==='airport'?'✈':'🏨',c:'e'});
   if(!pts.length){el.style.height='auto';el.innerHTML='<div class="empty">這一天還沒有已定位的地點。<br>到「行程」分頁新增住宿與景點。</div>';return}
@@ -736,6 +757,7 @@ document.addEventListener('click',e=>{
     case 'addDay':S.days.push(newDay(S.days[S.days.length-1]));S.cur=S.days.length-1;refresh();break;
     case 'delDay':if(confirm('確定刪除這一天？')){S.days=S.days.filter(d=>d.id!==id);S.cur=0;refresh()}break;
     case 'mode':day.mode=b.dataset.v;refresh();break;
+    case 'from':day.from=b.dataset.v;refresh();break;
     case 'toggle':day[b.dataset.k]=!day[b.dataset.k];refresh();break;
     case 'pickHotel':openSheet({type:'place',kind:'hotel',q:'',hours:1});break;
     case 'addSpotSheet':openSheet({type:'place',kind:'spot',q:'',hours:1});break;
