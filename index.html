@@ -121,6 +121,8 @@ nav#nav button.on{color:var(--acc);font-weight:700}nav#nav button.on i{filter:no
 .sheet label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
+input[data-k=no]{text-transform:uppercase}
+.sheet .fc{box-shadow:none;border:1px solid var(--line);border-top:5px solid var(--blue);margin-bottom:12px}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:10px 0}
 </style>
 </head>
@@ -174,7 +176,7 @@ function migrate(){S.flights.forEach(f=>{
   }
 })}
 migrate();
-const fmsg={};
+const fmsg={},LK={};
 const ldt=s=>{const m=String(s||'').match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);return m?{d:m[1],t:m[2]}:null};
 const evTime=o=>o?ldt((o.scheduledTime&&o.scheduledTime.local)||o.scheduledTimeLocal||(o.revisedTime&&o.revisedTime.local)||o.revisedTimeLocal):null;
 function applyFlightInfo(f,x){
@@ -190,6 +192,7 @@ function applyFlightInfo(f,x){
 }
 async function lookupFlight(id){
   const f=S.flights.find(x=>x.id===id);if(!f)return;
+  LK[id]=(f.no||'')+'|'+(f.date||'');
   const say=m=>{fmsg[id]=m;render()};
   if(!S.fkey)return say('請先到「⚙️ 設定」填入航班查詢金鑰，或按「🔍 查班機時間」手動查');
   if(!f.no||!f.date)return say('請先填航班號與起飛日期');
@@ -449,11 +452,9 @@ function viewPlan(){
   return pills()+hero+head+tickets+(P.warn?`<div class="warn">⚠️ ${esc(P.warn)}</div>`:'')+`<div class="tl">${html}</div><p class="small" style="margin:14px 4px">交通時間是依直線距離換算的估計值；按「導航」會在 Google 地圖開啟，從上一個地點接續導航。</p>`;
 }
 
-function flightCard(f){
-  return `<button class="fc" data-a="editFlight" data-id="${f.id}">
-    <div class="fc-top"><b>${esc(f.no||'未填航班號')}</b><span>${f.date?md(f.date)+' 週'+dowOf(f.date):'未填日期'}</span></div>
-    <div class="fc-main"><div><strong>${esc(f.depT||'--:--')}</strong><small>${esc(short(f.from.name)||'出發機場')}</small></div><div class="fc-mid">✈</div><div><strong>${esc(f.arrT||'--:--')}${+f.plus?`<sup> +${+f.plus}</sup>`:''}</strong><small>${esc(short(f.to.name)||'抵達機場')}</small></div></div></button>`;
-}
+const fcInner=f=>`<div class="fc-top"><b>${esc(f.no||'未填航班號')}</b><span>${f.date?md(f.date)+' 週'+dowOf(f.date):'未填日期'}</span></div>
+    <div class="fc-main"><div><strong>${esc(f.depT||'--:--')}</strong><small>${esc(short(f.from.name)||'出發機場')}</small></div><div class="fc-mid">✈</div><div><strong>${esc(f.arrT||'--:--')}${+f.plus?`<sup> +${+f.plus}</sup>`:''}</strong><small>${esc(short(f.to.name)||'抵達機場')}</small></div></div>`;
+function flightCard(f){return `<button class="fc" data-a="editFlight" data-id="${f.id}">${fcInner(f)}</button>`}
 function viewFlights(){
   const sec=d=>{const l=S.flights.filter(f=>f.dir===d).sort((a,b)=>(a.dep||'').localeCompare(b.dep||''));
     return `<div class="sec">${d==='out'?'🛫':'🛬'}&nbsp;${DIRS[d]}<span>${l.length} 段</span></div>${l.map(flightCard).join('')}<button class="addspot" style="margin-top:2px" data-a="addFlight" data-dir="${d}">＋ 新增${DIRS[d]}班機</button>`};
@@ -574,16 +575,20 @@ function sheetHtml(){
     const f=getObj('flight',g.id);if(!f)return '';
     const D=(k,ph,extra='')=>`<input data-s="flight" data-id="${f.id}" data-k="${k}" placeholder="${ph}" ${extra}>`;
     const q=f.no?`https://www.google.com/search?q=${enc(f.no+' '+(f.date||'')+' flight')}`:'';
+    const AP=['桃園國際機場','高雄國際機場','台北松山機場','台中國際機場','成田國際機場','羽田機場','關西國際機場','中部國際機場','福岡機場','新千歲機場','那霸機場','仁川國際機場','金浦國際機場','香港國際機場','澳門國際機場','曼谷素萬那普機場','曼谷廊曼機場','新加坡樟宜機場','吉隆坡國際機場','胡志明市新山一國際機場','河內內排國際機場','峴港國際機場','馬尼拉尼諾伊·阿基諾國際機場','上海浦東國際機場','北京首都國際機場','洛杉磯國際機場','舊金山國際機場','倫敦希斯洛機場','巴黎戴高樂機場'];
     return `<div class="grab"></div><h3>${DIRS[f.dir]||''}班機</h3>
-      <div class="g2"><div><label>航班號</label>${D('no','BR198','autocapitalize="characters" autocomplete="off"')}</div>
+      <div class="fc" id="fprev" style="cursor:default"></div>
+      <div class="g2"><div><label>航班號</label>${D('no','BR198','autocapitalize="characters" autocomplete="off" autocorrect="off"')}</div>
       <div><label>起飛日期</label><input type="date" data-s="flight" data-id="${f.id}" data-k="date"></div></div>
-      <button class="btn primary full" style="margin-top:12px" data-a="lookup">⚡ 自動查詢班機時刻</button>
+      ${S.fkey?'':'<div class="small" style="margin:8px 2px">尚未設定查詢金鑰，無法自動帶入。<button class="btn" style="padding:4px 10px;font-size:13px" data-a="goSet">前往設定</button> 或直接在下面手動填寫。</div>'}
+      <button class="btn primary full" style="margin-top:10px" data-a="lookup">⚡ 自動查詢班機時刻</button>
       <div id="sheetMsg" class="small" style="margin:6px 2px;min-height:18px"></div>
-      <div class="g2"><div><label>出發機場</label>${D('from.name','桃園國際機場')}</div>
-      <div><label>起飛時間（當地）</label><input type="time" data-s="flight" data-id="${f.id}" data-k="depT"></div>
-      <div><label>抵達機場</label>${D('to.name','成田國際機場')}</div>
+      <label>出發機場</label>${D('from.name','桃園國際機場','list="airports"')}
+      <div class="g2"><div><label>起飛時間（當地）</label><input type="time" data-s="flight" data-id="${f.id}" data-k="depT"></div>
       <div><label>抵達時間（當地）</label><input type="time" data-s="flight" data-id="${f.id}" data-k="arrT"></div></div>
-      <label>抵達日期</label><select data-s="flight" data-id="${f.id}" data-k="plus"><option value="0">同一天</option><option value="1">隔天 (+1)</option><option value="2">+2 天</option></select>
+      <label>抵達日期（跨日抵達請選隔天）</label><select data-s="flight" data-id="${f.id}" data-k="plus"><option value="0">同一天</option><option value="1">隔天 (+1)</option><option value="2">+2 天</option></select>
+      <label>抵達機場</label>${D('to.name','成田國際機場','list="airports"')}
+      <datalist id="airports">${AP.map(a=>`<option value="${a}">`).join('')}</datalist>
       <div style="display:flex;gap:8px;margin-top:16px"><button class="btn danger" data-a="delFlight">刪除</button>${q?`<a class="btn" target="_blank" rel="noopener" href="${q}">🔍 用 Google 查</a>`:''}<button class="btn primary" style="margin-left:auto" data-a="closeSheet">完成</button></div>`;
   }
   return '';
@@ -607,6 +612,7 @@ function updateSheet(){
   const f=getObj('flight',sheet.id);if(!f)return;
   document.querySelectorAll('#sheet [data-s]').forEach(el=>{if(document.activeElement===el)return;const v=getPath(f,el.dataset.k);el.value=v==null?'':v});
   const m=$('#sheetMsg');if(m)m.textContent=fmsg[f.id]||'';
+  const pv=$('#fprev');if(pv)pv.innerHTML=fcInner(f);
 }
 function showResults(){
   const box=$('#results');if(!box||!sheet)return;
@@ -692,13 +698,30 @@ document.addEventListener('change',e=>{
   const keys=el.dataset.k.split('.'),last=keys.pop();let tgt=o;keys.forEach(k=>tgt=tgt[k]);
   tgt[last]=v;
   if(s==='flight'&&['date','depT','arrT','plus'].includes(last)){if(last==='plus')tgt.plus=parseInt(v)||0;syncFlight(o)}
-  if(s==='flight'&&(last==='no'||last==='date')&&o.no&&o.date&&S.fkey){refresh();lookupFlight(o.id);return}
+  if(s==='flight'&&(last==='no'||last==='date')&&o.no&&o.date&&S.fkey&&LK[o.id]!==o.no+'|'+o.date){refresh();lookupFlight(o.id);return}
   if(last==='name'&&s!=='root'){
     tgt.lat=null;tgt.lng=null;tgt.manual=false;tgt.status='';tgt.addr='';
     refresh();if(v)locate(tgt);return;
   }
   if(s==='root'&&last==='region'){allPlaces().forEach(p=>{if(!p.manual){p.lat=null;p.lng=null;p.status=''}});refresh();allPlaces().forEach(p=>locate(p));return}
   refresh();
+});
+
+/* 班機欄位：邊輸入邊更新（機場名稱等離開欄位才定位） */
+let lkT;
+const FNO=/^[A-Za-z0-9]{2}\s?\d{1,4}[A-Za-z]?$/;
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(!el.closest||!el.closest('#sheet')||el.dataset.s!=='flight')return;
+  const f=getObj('flight',el.dataset.id);if(!f)return;
+  const k=el.dataset.k;
+  if(k.includes('.'))return;
+  f[k]=k==='plus'?(parseInt(el.value)||0):k==='no'?el.value.toUpperCase():el.value;
+  syncFlight(f);refresh();
+  if(S.fkey&&(k==='no'||k==='date')){
+    clearTimeout(lkT);
+    lkT=setTimeout(()=>{const g=getObj('flight',f.id);if(g&&sheet&&sheet.id===g.id&&g.date&&FNO.test(g.no.trim())&&LK[g.id]!==g.no+'|'+g.date)lookupFlight(g.id)},900);
+  }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();doSearch()}});
 document.addEventListener('click',e=>{
@@ -736,6 +759,7 @@ document.addEventListener('click',e=>{
       S.flights.push(f);save();render();openSheet({type:'flight',id:f.id});break}
     case 'delFlight':if(confirm('刪除這班飛機？')){S.flights=S.flights.filter(f=>f.id!==id);closeSheet()}break;
     case 'lookup':lookupFlight(id);break;
+    case 'goSet':closeSheet();TAB='set';render();scrollTo({top:0,behavior:'instant'});break;
     case 'relocate':allPlaces().forEach(p=>{if(!p.manual){p.lat=null;p.lng=null;p.status=''}});S.cache={};refresh();allPlaces().forEach(p=>locate(p,true));toast('重新定位中…');break;
     case 'export':{const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
       const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=(S.name||'trip')+'.json';l.click();break}
