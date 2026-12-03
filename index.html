@@ -130,6 +130,9 @@ input[data-k=no]{text-transform:uppercase}
 .tpill{height:32px;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:999px;padding:0 14px;font-size:13.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tpill.e{background:var(--blue)}
 .tcard{display:flex;align-items:stretch;background:var(--card);border-radius:14px;box-shadow:var(--sh);border-left:4px solid var(--acc);overflow:visible}
+.tcard.bad{border-left-color:var(--warn)}
+.tcard.pin{border-left-color:var(--blue)}
+.dlabel{position:absolute;left:0;width:46px;z-index:31;background:var(--acc);color:#fff;border-radius:8px;font-size:12px;font-weight:700;text-align:center;padding:3px 0;pointer-events:none}
 .tcard.drag{z-index:30;box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:.96;transition:none}
 .grip{touch-action:none;cursor:grab;width:34px;flex:none;display:flex;align-items:center;justify-content:center;color:#9aa8a6;font-size:20px;border-radius:14px 0 0 14px}
 .tbody{flex:1;min-width:0;padding:6px 10px 6px 0;display:flex;flex-direction:column;justify-content:center;cursor:pointer;overflow:hidden}
@@ -284,8 +287,10 @@ function plan(day){
   if(sp)items.push({type:'start',time:t,o:sp.o,kind:sp.kind});
   let prev=sp?sp.o:null;
   day.spots.forEach((s,i)=>{
-    const leg=prev?legMin(prev,s,day.mode):0,arrive=t+(prev?(leg??20):0),leave=arrive+s.hours*60;
-    items.push({type:'spot',s,i,leg,from:prev,arrive,leave});t=leave;prev=s;
+    const leg=prev?legMin(prev,s,day.mode):0;let arrive=t+(prev?(leg??20):0),early=arrive,bad=false;
+    if(s.at){const pin=toMin(s.at);bad=early>pin;arrive=pin}
+    const leave=arrive+s.hours*60;
+    items.push({type:'spot',s,i,leg,from:prev,arrive,leave,pinned:!!s.at,bad,early});t=leave;prev=s;
   });
   const ep=endPoint(day);let warn=null;
   if(ep){
@@ -302,6 +307,7 @@ function plan(day){
 
 /* ---------- 自動排序 ---------- */
 function optimize(day){
+  if(day.spots.some(x=>x.at))return false;
   const sp=startPoint(day);if(sp&&!has(sp.o))return false;const h=sp?sp.o:null;
   const loc=day.spots.filter(has),rest=day.spots.filter(s=>!has(s));
   if(loc.length<2)return false;
@@ -460,16 +466,16 @@ function timelineHtml(day,P){
   sp.forEach(it=>{
     const s=it.s,top=pos(it.arrive),ht=Math.max(46,Math.round(s.hours*60*TK));
     const lg=it.from?`${MODES[day.mode].i} ${it.leg==null?'?':legShort(it.leg)} 導航 ›`:'📍 導航 ›';
-    h+=`<div class="tcard" data-id="${s.id}" style="top:${top}px;height:${ht}px"><a class="tchip" target="_blank" rel="noopener" href="${navUrl(it.from||null,s,day.mode)}">${lg}</a>
+    h+=`<div class="tcard${it.bad?' bad':it.pinned?' pin':''}" data-id="${s.id}" style="top:${top}px;height:${ht}px"><a class="tchip" target="_blank" rel="noopener" href="${navUrl(it.from||null,s,day.mode)}">${lg}</a>
       <button class="grip" data-drag="${s.id}" aria-label="拖拉調整順序">⠿</button>
-      <div class="tbody" data-a="spotMenu" data-id="${s.id}"><b>${it.i+1}. ${stIcon(s)}${esc(s.name)}</b><small>${fmt(it.arrive)} – ${fmt(it.leave)} · ${hrsTxt(s.hours)}</small>${s.status==='fail'&&!has(s)?'<small class="bad">找不到位置，點此→重新搜尋</small>':''}</div></div>`;
+      <div class="tbody" data-a="spotMenu" data-id="${s.id}"><b>${it.i+1}. ${stIcon(s)}${esc(s.name)}</b><small>${it.pinned?'📌 ':''}${fmt(it.arrive)} – ${fmt(it.leave)} · ${hrsTxt(s.hours)}</small>${it.bad?`<small class="bad">來不及：最快 ${fmt(it.early)} 才能抵達</small>`:''}${s.status==='fail'&&!has(s)?'<small class="bad">找不到位置，點此→重新搜尋</small>':''}</div></div>`;
   });
   if(en){
     const e=en.ep,air=e.kind==='airport';
     h+=`<div class="tpill e" style="top:${pos(en.arrive)}px">${air?'✈ 前往 '+esc(short(e.o.name)):'🏨 回住宿 '+esc(short(e.o.name))} · ${fmt(en.arrive)} 抵達${en.slack!=null?' · 尚有 '+fmtLeg(Math.round(en.slack)):''}</div>`;
     if(en.from)h+=`<a class="tchip" style="left:58px;right:auto;top:${pos(en.arrive)-13}px" target="_blank" rel="noopener" href="${navUrl(en.from,e.o,day.mode)}">${MODES[day.mode].i} ${en.leg==null?'?':legShort(en.leg)} 導航 ›</a>`;
   }
-  return `<div id="tm" style="height:${(T1-T0)*TK}px">${h}</div>`;
+  return `<div id="tm" data-t0="${T0}" style="height:${(T1-T0)*TK}px">${h}</div>`;
 }
 function fromNote(day){
   const m=day.from||'hotel',sp=startPoint(day),st='style="font-size:12.5px;color:var(--mute);margin:-2px 2px 10px"';
@@ -615,6 +621,7 @@ function sheetHtml(){
     const s=getObj('spot',g.id);if(!s)return '';
     const sp=curDay().spots,i=sp.indexOf(s);
     return `<div class="grab"></div><h3>${esc(s.name)}</h3>
+      <label>固定開始時間（留空＝接在前一站後面）</label><div style="display:flex;gap:8px"><input type="time" data-s="spot" data-id="${s.id}" data-k="at" value="${esc(s.at||'')}">${s.at?`<button class="btn" data-a="unpin" data-id="${s.id}">取消固定</button>`:''}</div>
       <label>停留時間</label><div class="chips" style="margin-bottom:6px">${[0.5,1,1.5,2,2.5,3,4,5].map(h=>`<button class="chip ${+s.hours===h?'on':''}" data-a="spotHrs" data-id="${s.id}" data-h="${h}">${hrsTxt(h)}</button>`).join('')}</div><div class="menu">
       <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(ref(s))}">🗺 在 Google 地圖查看</a>
       ${i>0?'<button data-a="move" data-d="-1">⬆ 上移</button>':''}
@@ -749,6 +756,7 @@ document.addEventListener('change',e=>{
   if(el.type==='number'){v=parseFloat(v);v=isFinite(v)?v:0}
   const keys=el.dataset.k.split('.'),last=keys.pop();let tgt=o;keys.forEach(k=>tgt=tgt[k]);
   tgt[last]=v;
+  if(s==='spot'&&last==='at'&&v){const dd=curDay();if(dd.auto){dd.auto=false;toast('已關閉自動排序')}const ky={};plan(dd).items.forEach(it=>{if(it.type==='spot')ky[it.s.id]=it.arrive});dd.spots=dd.spots.map((x,i)=>[x,ky[x.id]??1e9,i]).sort((p,q)=>p[1]-q[1]||p[2]-q[2]).map(x=>x[0]);setTimeout(()=>{if(sheet&&sheet.type==='spotMenu')showSheet()},0);}
   if(s==='flight'&&['date','depT','arrT','plus'].includes(last)){if(last==='plus')tgt.plus=parseInt(v)||0;syncFlight(o)}
   if(s==='flight'&&(last==='no'||last==='date')&&o.no&&o.date&&S.fkey&&LK[o.id]!==o.no+'|'+o.date){refresh();lookupFlight(o.id);return}
   if(last==='name'&&s!=='root'){
@@ -779,15 +787,16 @@ document.addEventListener('input',e=>{
 let DR=null;
 function dragUpdate(){
   if(!DR)return;
-  const dy=DR.cy+scrollY-DR.y0,{tops,hs,idx}=DR;
+  const dy=DR.cy+scrollY-DR.y0;
+  if(Math.abs(dy)>6)DR.moved=true;
   DR.card.style.transform=`translateY(${dy}px)`;
-  const c=tops[idx]+hs[idx]/2+dy;let t=0;
-  for(let j=0;j<tops.length;j++){if(j!==idx&&tops[j]+hs[j]/2<c)t++}
-  DR.target=t;
-  const others=tops.map((_,j)=>j).filter(j=>j!==idx);
-  let y=others.length?(t===0?tops[others[0]]:tops[others[t-1]]+hs[others[t-1]]):tops[idx];
-  let ln=$('#dropln');if(!ln){ln=document.createElement('div');ln.id='dropln';ln.className='dropln';$('#tm').appendChild(ln)}
-  ln.style.top=y+'px';ln.hidden=others.length===0;
+  let sn=Math.round((DR.T0+(DR.tops[DR.idx]+dy)/TK)/15)*15;sn=Math.max(DR.T0,Math.min(sn,1439));
+  DR.min=sn;
+  const tm=$('#tm'),y=(sn-DR.T0)*TK;
+  let ln=$('#dropln');if(!ln){ln=document.createElement('div');ln.id='dropln';ln.className='dropln';tm.appendChild(ln)}
+  ln.style.top=y+'px';
+  let lb=$('#dlabel');if(!lb){lb=document.createElement('div');lb.id='dlabel';lb.className='dlabel';tm.appendChild(lb)}
+  lb.textContent=p2(Math.floor(sn/60))+':'+p2(sn%60);lb.style.top=(y-11)+'px';
 }
 function dragLoop(){
   if(!DR)return;
@@ -796,12 +805,14 @@ function dragLoop(){
 }
 function dragEnd(commit){
   if(!DR)return;const d=DR;DR=null;
-  const ln=$('#dropln');if(ln)ln.remove();
+  ['#dropln','#dlabel'].forEach(q=>{const x=$(q);if(x)x.remove()});
   d.card.classList.remove('drag');d.card.style.transform='';
-  if(!commit||d.target===d.idx)return;
-  const day=curDay(),i=day.spots.findIndex(s=>s.id===d.id);if(i<0)return;
-  const [s]=day.spots.splice(i,1);day.spots.splice(d.target,0,s);
-  if(day.auto){day.auto=false;toast('已關閉自動排序，保留你拖拉的順序')}
+  if(!commit||!d.moved)return;
+  const day=curDay(),s=day.spots.find(x=>x.id===d.id);if(!s)return;
+  const key={};plan(day).items.forEach(it=>{if(it.type==='spot')key[it.s.id]=it.arrive});
+  s.at=p2(Math.floor(d.min/60))+':'+p2(d.min%60);key[s.id]=d.min;
+  day.spots=day.spots.map((x,i)=>[x,key[x.id]??1e9,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+  if(day.auto){day.auto=false;toast('已關閉自動排序，保留你指定的時間')}
   refresh();
 }
 document.addEventListener('pointerdown',e=>{
@@ -809,7 +820,7 @@ document.addEventListener('pointerdown',e=>{
   const card=g.closest('.tcard'),tm=$('#tm');if(!card||!tm)return;
   e.preventDefault();
   const cards=[...tm.querySelectorAll('.tcard')];
-  DR={card,id:g.dataset.drag,idx:cards.indexOf(card),tops:cards.map(c=>c.offsetTop),hs:cards.map(c=>c.offsetHeight),y0:e.clientY+scrollY,cy:e.clientY,target:cards.indexOf(card)};
+  DR={card,id:g.dataset.drag,idx:cards.indexOf(card),tops:cards.map(c=>c.offsetTop),y0:e.clientY+scrollY,cy:e.clientY,T0:+tm.dataset.t0,moved:false,min:0};
   try{g.setPointerCapture(e.pointerId)}catch(_){}
   card.classList.add('drag');requestAnimationFrame(dragLoop);
 });
@@ -826,7 +837,8 @@ document.addEventListener('click',e=>{
     case 'addDay':S.days.push(newDay(S.days[S.days.length-1]));S.cur=S.days.length-1;refresh();break;
     case 'delDay':if(confirm('確定刪除這一天？')){S.days=S.days.filter(d=>d.id!==id);S.cur=0;refresh()}break;
     case 'mode':day.mode=b.dataset.v;refresh();break;
-    case 'optNow':{const n=day.spots.filter(has).length;if(n<2){toast('至少需要 2 個已定位的景點')}else{const ch=optimize(day);refresh();toast(ch?'已依地理位置重新排序':'目前已是最短路線')}break}
+    case 'optNow':{const n=day.spots.filter(has).length;if(n<2){toast('至少需要 2 個已定位的景點')}else{const had=day.spots.some(x=>x.at);day.spots.forEach(x=>{x.at=''});const ch=optimize(day);refresh();toast(ch?'已依地理位置重新排序'+(had?'（已清除固定時間）':''):(had?'已清除固定時間':'目前已是最短路線'))}break}
+    case 'unpin':{const s=getObj('spot',id);if(s){s.at='';refresh();showSheet()}break}
     case 'spotHrs':{const s=getObj('spot',id);if(s){s.hours=parseFloat(b.dataset.h);refresh();showSheet()}break}
     case 'from':day.from=b.dataset.v;refresh();break;
     case 'toggle':day[b.dataset.k]=!day[b.dataset.k];refresh();break;
