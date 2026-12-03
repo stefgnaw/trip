@@ -131,7 +131,7 @@ input[data-k=no]{text-transform:uppercase}
 .tpill.e{background:var(--blue)}
 .tcard{display:flex;align-items:stretch;background:var(--card);border-radius:14px;box-shadow:var(--sh);border-left:4px solid var(--acc);overflow:visible}
 .tcard.bad{border-left-color:var(--warn)}
-.tcard.pin{border-left-color:var(--blue)}
+.tcard.fixed{border-left-color:var(--blue)}
 .dlabel{position:absolute;left:0;width:46px;z-index:31;background:var(--acc);color:#fff;border-radius:8px;font-size:12px;font-weight:700;text-align:center;padding:3px 0;pointer-events:none}
 .tcard.drag{z-index:30;box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:.96;transition:none}
 .grip{touch-action:none;cursor:grab;width:34px;flex:none;display:flex;align-items:center;justify-content:center;color:#9aa8a6;font-size:20px;border-radius:14px 0 0 14px}
@@ -466,7 +466,7 @@ function timelineHtml(day,P){
   sp.forEach(it=>{
     const s=it.s,top=pos(it.arrive),ht=Math.max(46,Math.round(s.hours*60*TK));
     const lg=it.from?`${MODES[day.mode].i} ${it.leg==null?'?':legShort(it.leg)} 導航 ›`:'📍 導航 ›';
-    h+=`<div class="tcard${it.bad?' bad':it.pinned?' pin':''}" data-id="${s.id}" style="top:${top}px;height:${ht}px"><a class="tchip" target="_blank" rel="noopener" href="${navUrl(it.from||null,s,day.mode)}">${lg}</a>
+    h+=`<div class="tcard${it.bad?' bad':it.pinned?' fixed':''}" data-id="${s.id}" style="top:${top}px;height:${ht}px"><a class="tchip" target="_blank" rel="noopener" href="${navUrl(it.from||null,s,day.mode)}">${lg}</a>
       <button class="grip" data-drag="${s.id}" aria-label="拖拉調整順序">⠿</button>
       <div class="tbody" data-a="spotMenu" data-id="${s.id}"><b>${it.i+1}. ${stIcon(s)}${esc(s.name)}</b><small>${it.pinned?'📌 ':''}${fmt(it.arrive)} – ${fmt(it.leave)} · ${hrsTxt(s.hours)}</small>${it.bad?`<small class="bad">來不及：最快 ${fmt(it.early)} 才能抵達</small>`:''}${s.status==='fail'&&!has(s)?'<small class="bad">找不到位置，點此→重新搜尋</small>':''}</div></div>`;
   });
