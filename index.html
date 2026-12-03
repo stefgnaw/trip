@@ -2,93 +2,146 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f8b7d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旅遊行程">
 <title>旅遊行程規劃</title>
 <style>
-:root{--bg:#f5f6f4;--card:#fff;--ink:#1d2a2a;--mute:#6b7878;--line:#e3e8e6;--acc:#0f8b7d;--acc2:#e8f5f3;--warn:#c2410c;--warnbg:#fff1e8;--r:14px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-header h1{font-size:20px;margin:0;flex:1 1 200px}
-input,select,button{font:inherit;color:inherit}
-input,select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+:root{--bg:#f4f6f5;--card:#fff;--ink:#17262b;--mute:#6a7a7e;--line:#e4eae8;--acc:#0f8b7d;--acc2:#e6f4f1;--warn:#c2410c;--warnbg:#fff1e8;--blue:#2563eb;--sh:0 1px 3px rgba(20,40,40,.08),0 4px 14px rgba(20,40,40,.05)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+input,select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-width:0;width:100%}
 input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
-button,.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none;color:inherit;display:inline-block;white-space:nowrap}
-button:hover,.btn:hover{background:var(--acc2)}
-.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
-.primary:hover{background:#0b7266}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
-.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row>label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
-.grow{flex:1 1 160px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-.tab{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap}
-.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:900px){.grid{grid-template-columns:1.25fr 1fr}}
-.flight{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:10px;border:1px dashed var(--line);border-radius:10px;margin-bottom:8px;position:relative}
-.flight label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
-.x{position:absolute;right:6px;top:4px;border:none;background:none;color:var(--mute);padding:2px 6px}
-.tl{list-style:none;margin:0;padding:0}
-.node{display:flex;gap:10px}
-.rail{display:flex;flex-direction:column;align-items:center;width:34px;flex:none}
-.dot{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:none}
-.dot.h{background:var(--ink)}.dot.f{background:#2563eb}
-.line{flex:1;width:2px;background:var(--line);min-height:14px}
-.body{flex:1;min-width:0;padding-bottom:6px}
-.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
-.name{font-weight:600;font-size:16px;color:var(--ink);text-decoration:none;word-break:break-word}
-a.name:hover{color:var(--acc);text-decoration:underline}
-.leg{font-size:12.5px;color:var(--mute);margin:2px 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.small{font-size:12px;color:var(--mute)}
-.ctrl{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
-.ctrl button{padding:3px 8px;font-size:13px}
-.ctrl input[type=number]{width:64px;padding:3px 6px}
-.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px}
-.info{background:var(--acc2);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px}
-.empty{color:var(--mute);padding:16px;text-align:center}
-details summary{cursor:pointer;color:var(--mute)}
-svg text{font:11px sans-serif}
+button{border:0;background:none;cursor:pointer;padding:0}
+a{color:inherit;text-decoration:none}
+.app{max-width:640px;margin:0 auto;padding:0 14px 170px}
+.top{padding:calc(14px + env(safe-area-inset-top)) 2px 6px}
+.top input{border:0;background:none;font-size:24px;font-weight:700;padding:4px 0;border-radius:8px}
+.top input:focus{outline:2px solid var(--acc);outline-offset:2px}
+#sub{color:var(--mute);font-size:14px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;position:sticky;top:0;background:linear-gradient(var(--bg) 85%,transparent);z-index:5;scrollbar-width:none;margin:0 -14px;padding-left:14px;padding-right:14px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px;text-align:center;line-height:1.25;box-shadow:var(--sh)}
+.pill b{display:block;font-size:15px}.pill span{font-size:12px;color:var(--mute)}
+.pill.on{background:var(--ink);border-color:var(--ink)}.pill.on b,.pill.on span{color:#fff}
+.pill.add{align-self:stretch;display:flex;align-items:center;font-size:20px;color:var(--acc);padding:0 16px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.hrow{display:flex;gap:8px;margin-bottom:10px}
+.hrow label{flex:1 1 0;min-width:0;overflow:hidden;display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:0 10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.hrow input{border:0;background:none;padding:10px 0;font-size:15px;color:var(--ink);min-width:0;flex:1}
+.stay{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--acc2);border-radius:14px;padding:11px 14px;margin-bottom:10px}
+.stay .ic{font-size:22px}.stay div{flex:1;min-width:0}
+.stay small{display:block;color:var(--mute);font-size:12px}
+.stay b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stay .go{color:var(--mute);font-size:20px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;padding:8px 4px;border-radius:10px;font-size:14px;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--mute);background:#fff}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.tl{margin-top:4px}
+.node{position:relative;padding-left:46px}
+.node::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--line)}
+.node.last::before{bottom:auto;height:28px}
+.node.first::before{top:28px}
+.legrow{position:relative;padding-left:46px}
+.legrow::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--line)}
+.num{position:absolute;left:0;top:12px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-style:normal;box-shadow:0 0 0 4px var(--bg)}
+.num.h{background:var(--ink)}.num.e{background:var(--blue)}.num.p{background:#fff;color:var(--acc);border:2px dashed var(--acc)}
+.leg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:8px 0 6px}
+.leg .go{margin-left:auto;background:var(--acc2);color:var(--acc);font-weight:600;border-radius:999px;padding:3px 12px;font-size:13px}
+.spot{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:2px}
+.spot-top{display:flex;gap:8px;align-items:flex-start}
+.spot-t{flex:1;min-width:0}
+.spot-t b{font-size:16.5px;display:block;word-break:break-word}
+.spot-t small{color:var(--mute);font-variant-numeric:tabular-nums}
+.more{font-size:20px;color:var(--mute);padding:0 6px;line-height:1}
+.spot-sub{font-size:12.5px;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spot-sub.bad{color:var(--warn);white-space:normal}
+.stepper{display:inline-flex;align-items:center;gap:2px;margin-top:8px;background:var(--bg);border-radius:999px;padding:2px}
+.stepper button{width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--acc);background:#fff}
+.stepper span{padding:0 10px;font-size:13.5px}
+.plain{padding:10px 14px;font-size:14.5px}
+.plain small{display:block;color:var(--mute);font-size:12.5px}
+.addspot{width:100%;border:2px dashed #b9d6d1;color:var(--acc);border-radius:16px;padding:14px;font-weight:600;margin-top:10px;background:rgba(255,255,255,.6)}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.ticket{display:flex;align-items:center;gap:10px;background:#fff;border-left:5px solid var(--blue);border-radius:14px;box-shadow:var(--sh);padding:10px 12px;margin-bottom:12px;font-size:14px}
+.ticket .ic{font-size:22px}.ticket small{color:var(--mute);display:block}
+.empty{text-align:center;color:var(--mute);padding:22px 10px}
+.hero{text-align:center;padding:24px 16px}
+.hero h2{margin:0 0 6px;font-size:20px}.hero p{color:var(--mute);margin:0 0 14px;font-size:14.5px}
+.btn{display:inline-block;border-radius:12px;padding:10px 16px;background:var(--bg);font-weight:600}
+.btn.primary,.primary{background:var(--acc);color:#fff}
+.btn.full{display:block;width:100%;text-align:center}
+.btn.danger{color:var(--warn);background:var(--warnbg)}
+.fc{display:block;width:100%;text-align:left;background:#fff;border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:10px;border-top:5px solid var(--blue)}
+.fc-top{display:flex;justify-content:space-between;color:var(--mute);font-size:13.5px}
+.fc-top b{color:var(--ink);font-size:16px}
+.fc-main{display:flex;align-items:center;gap:8px;margin-top:8px}
+.fc-main>div{flex:1;min-width:0}
+.fc-main>div:last-child{text-align:right}
+.fc-main strong{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.fc-main sup{font-size:12px;color:var(--warn)}
+.fc-main small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-mid{flex:none!important;color:var(--blue);font-size:20px}
+.sec{display:flex;align-items:center;margin:16px 2px 8px;font-weight:700}
+.sec span{margin-left:auto;font-weight:400;font-size:13px;color:var(--mute)}
+.set label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.set h3{margin:0 0 4px;font-size:16px}
+.set p{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:12.5px;color:var(--mute)}
+#map{height:calc(100vh - 250px);min-height:340px;border-radius:18px;overflow:hidden;box-shadow:var(--sh);background:#dfe9e6}
+.pin{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pin.h{background:var(--ink)}.pin.e{background:var(--blue)}
+nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav#nav button{flex:1;padding:8px 0 7px;font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px}
+nav#nav button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.7}
+nav#nav button.on{color:var(--acc);font-weight:700}nav#nav button.on i{filter:none;opacity:1}
+#fab{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:15;padding:0 14px 10px;pointer-events:none}
+#fab[hidden]{display:none}
+#fab a{pointer-events:auto;display:block;max-width:612px;margin:0 auto;background:var(--acc);color:#fff;text-align:center;font-weight:700;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(15,139,125,.4)}
+#fab small{display:block;max-width:612px;margin:0 auto 6px;text-align:center;color:var(--warn);font-size:12px}
+#sheetWrap{position:fixed;inset:0;z-index:50}
+#sheetWrap[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(10,20,20,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:3px;background:#d5dddb;margin:0 auto 12px}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.search{display:flex;gap:8px}.search input{flex:1}.search button{border-radius:12px;padding:0 18px;font-weight:600}
+.res{display:block;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--line)}
+.res b{display:block}.res small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu button,.menu a{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);font-size:16px}
+.menu .red{color:var(--warn)}
+.sheet label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;padding:10px 0}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <h1>✈️ 旅遊行程規劃</h1>
-  <input id="tripName" class="grow" data-s="root" data-k="name" placeholder="旅程名稱">
-  <input id="region" class="grow" data-s="root" data-k="region" placeholder="地區提示，例：日本 東京">
-  <button id="exportBtn">匯出</button>
-  <button id="importBtn">匯入</button>
-  <input type="file" id="importFile" accept=".json" hidden>
-</header>
-
-<details class="card" id="settings">
-  <summary>⚙️ 設定（航班查詢金鑰、Google API 金鑰、機場緩衝時間）</summary>
-  <div class="row" style="margin-top:10px">
-    <label>航班查詢服務（AeroDataBox）<select data-s="root" data-k="fprov"><option value="rapid">RapidAPI</option><option value="market">API.Market</option></select></label>
-    <label class="grow">航班查詢金鑰（填了就能自動帶入班機時刻）<input type="password" data-s="root" data-k="fkey" placeholder="API key"></label>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <label class="grow">Google Geocoding API 金鑰（選填，定位更準；留空則用免費的 OpenStreetMap）
-      <input type="password" data-s="root" data-k="gkey" placeholder="AIza...">
-    </label>
-    <label>出境：提前抵達機場（小時）<input type="number" step="0.5" min="0" data-s="root" data-k="airportBuf" style="width:100px"></label>
-    <label>入境：落地後出關緩衝（小時）<input type="number" step="0.5" min="0" data-s="root" data-k="arriveBuf" style="width:100px"></label>
-    <button id="relocate">重新定位全部地點</button>
-  </div>
-</details>
-
-<section class="card">
-  <h2>✈️ 班機</h2>
-  <div id="flights"></div>
-</section>
-
-<div class="tabs" id="tabs"></div>
-<div id="dayArea"></div>
+<div class="app">
+  <header class="top">
+    <input id="tripName" data-s="root" data-k="name" placeholder="旅程名稱（點這裡修改）" aria-label="旅程名稱">
+    <div id="sub"></div>
+  </header>
+  <main id="view"></main>
 </div>
-
+<div id="fab" hidden></div>
+<nav id="nav">
+  <button data-a="nav" data-t="plan"><i>🗓</i>行程</button>
+  <button data-a="nav" data-t="map"><i>🗺</i>地圖</button>
+  <button data-a="nav" data-t="flights"><i>✈️</i>班機</button>
+  <button data-a="nav" data-t="set"><i>⚙️</i>設定</button>
+</nav>
+<div id="sheetWrap" hidden><div class="scrim" data-a="closeSheet"></div><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept=".json" hidden>
 <script>
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -160,10 +213,8 @@ async function lookupFlight(id){
 }
 function autoDates(){
   const out=S.flights.filter(f=>f.dir==='out'&&f.arr).sort((a,b)=>a.arr.localeCompare(b.arr));
-  if(out.length&&!S.days[0].date){
-    S.days[0].date=out[out.length-1].arr.slice(0,10);
-    for(let i=1;i<S.days.length;i++)if(!S.days[i].date)S.days[i].date=addDays(S.days[i-1].date,1);
-  }
+  if(out.length&&!S.days[0].date)S.days[0].date=out[out.length-1].arr.slice(0,10);
+  if(S.days[0].date)for(let i=1;i<S.days.length;i++)if(!S.days[i].date)S.days[i].date=addDays(S.days[i-1].date,1);
 }
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -315,133 +366,329 @@ function dayRouteUrl(day){
   return {url:navUrl(day.hotel,dest,day.mode,wps.slice(0,9)),warn};
 }
 
-/* ---------- 畫面 ---------- */
-const stIcon=o=>has(o)?'📍':o.status==='loading'?'⏳':o.status==='fail'?'⚠️':'';
-const field=(s,id,k,v,extra='')=>`<input data-s="${s}" data-id="${id}" data-k="${k}" value="${esc(v)}" ${extra}>`;
 
-function flightRow(f){
-  const q=f.no?`https://www.google.com/search?q=${enc(f.no+' '+(f.date||'')+' flight')}`:'';
-  const plusOpt=[[0,'同一天'],[1,'隔天 (+1)'],[2,'+2 天']].map(([n,t])=>`<option value="${n}" ${(+f.plus||0)===n?'selected':''}>${t}</option>`).join('');
-  const msg=fmsg[f.id]?`<div class="small" style="grid-column:1/-1">${esc(fmsg[f.id])}</div>`:'';
-  const auto=f.no&&f.date?`<button class="primary" style="align-self:end" data-a="lookup" data-id="${f.id}">⚡ 自動查詢</button>`:'';
-  return `<div class="flight"><button class="x" data-a="delFlight" data-id="${f.id}">✕</button>
-      <label>航班號${field('flight',f.id,'no',f.no,'placeholder="BR198"')}</label>
-      <label>起飛日期<input type="date" data-s="flight" data-id="${f.id}" data-k="date" value="${esc(f.date)}"></label>
-      <label>出發機場 ${stIcon(f.from)}${field('flight',f.id,'from.name',f.from.name,'placeholder="桃園國際機場"')}</label>
-      <label>起飛時間（當地）<input type="time" data-s="flight" data-id="${f.id}" data-k="depT" value="${esc(f.depT)}"></label>
-      <label>抵達機場 ${stIcon(f.to)}${field('flight',f.id,'to.name',f.to.name,'placeholder="成田國際機場"')}</label>
-      <label>抵達時間（當地）<input type="time" data-s="flight" data-id="${f.id}" data-k="arrT" value="${esc(f.arrT)}"></label>
-      <label>抵達日期<select data-s="flight" data-id="${f.id}" data-k="plus">${plusOpt}</select></label>
-      ${auto}${q?`<a class="btn" style="align-self:end;text-align:center" target="_blank" rel="noopener" href="${q}">🔍 查班機時間</a>`:''}
-      ${msg}
-    </div>`;
-}
-function renderFlights(){
-  const sec=d=>{const list=S.flights.filter(f=>f.dir===d);
-    return `<div style="margin-bottom:10px"><div class="row" style="margin-bottom:6px"><b>${d==='out'?'🛫 ':'🛬 '}${DIRS[d]}</b><button data-a="addFlight" data-dir="${d}" style="margin-left:auto">＋ 新增${DIRS[d]}班機</button></div>${list.length?list.map(flightRow).join(''):`<div class="small">尚未新增${DIRS[d]}班機</div>`}</div>`};
-  $('#flights').innerHTML=sec('out')+sec('back')+`<div class="small">輸入航班號與起飛日期後，若已在設定填入航班查詢金鑰，會自動帶入機場與時刻（請核對）；沒有金鑰也能按「🔍 查班機時間」用 Google 查，再手動填入（請填各機場當地時間）。有轉機就在同一方向多新增一段。起飛當天的行程會以該機場為終點並檢查是否趕得上；抵達當天會順延出發時間；去程的抵達日會自動帶入第一天日期。</div>`;
-}
-
-function sketch(day,p){
-  const pts=[];
-  if(has(day.hotel))pts.push({o:day.hotel,l:'🏨',c:'#1d2a2a'});
-  day.spots.forEach((s,i)=>{if(has(s))pts.push({o:s,l:String(i+1),c:'#0f8b7d'})});
-  const ep=endPoint(day);if(ep&&has(ep.o))pts.push({o:ep.o,l:ep.kind==='airport'?'✈':'🏨',c:'#2563eb',end:true});
-  if(pts.length<2)return '';
-  const lat0=pts.reduce((a,p)=>a+p.o.lat,0)/pts.length,kx=Math.cos(lat0*Math.PI/180);
-  const xs=pts.map(p=>p.o.lng*kx),ys=pts.map(p=>-p.o.lat);
-  const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
-  const W=320,H=260,pad=26,sc=Math.min((W-2*pad)/((mxx-mnx)||1e-6),(H-2*pad)/((mxy-mny)||1e-6));
-  const X=i=>pad+(xs[i]-mnx)*sc+((W-2*pad)-(mxx-mnx)*sc)/2,Y=i=>pad+(ys[i]-mny)*sc+((H-2*pad)-(mxy-mny)*sc)/2;
-  const path=pts.map((_,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(i).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#f0f4f2;border-radius:10px"><path d="${path}" fill="none" stroke="#0f8b7d" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>`+
-    pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(i)}" r="12" fill="${p.c}"/><text x="${X(i)}" y="${Y(i)+4}" text-anchor="middle" fill="#fff">${p.l}</text>`).join('')+`</svg><div class="small" style="margin-top:4px">路線示意圖（依經緯度繪製，非實際道路）</div>`;
-}
-
-function renderDay(){
-  const day=curDay(),P=plan(day);
-  const dayFl=[...flightsArr(day).map(f=>({f,k:'抵達'})),...flightsDep(day).map(f=>({f,k:'起飛'}))];
-  const nodes=P.items.map((it,idx)=>{
-    const last=idx===P.items.length-1;
-    if(it.type==='start')return `<li class="node"><div class="rail"><div class="dot h">🏨</div><div class="line"></div></div><div class="body">
-      <div class="time">${fmt(it.time)} 出發</div><div class="name">${esc(day.hotel.name||'（請輸入住宿地點）')}</div>
-      ${P.arrNote?`<div class="small">已配合班機 ${esc(P.arrNote.no)} 落地時間順延</div>`:''}</div></li>`;
-    const legHtml=(from,to,leg)=>`<div class="leg">${MODES[day.mode].i} ${leg==null?'尚無座標，暫估 20 分':'約 '+fmtLeg(leg)}
-      <a class="btn" style="padding:2px 8px;font-size:12px" target="_blank" rel="noopener" href="${navUrl(from,to,day.mode)}">▶ 開啟 Google 地圖導航</a></div>`;
-    if(it.type==='spot'){const s=it.s;return `<li class="node"><div class="rail"><div class="dot">${it.i+1}</div>${last?'':'<div class="line"></div>'}</div><div class="body">
-      ${legHtml(it.from,s,it.leg)}
-      <div class="time">${fmt(it.arrive)} – ${fmt(it.leave)}（停留 ${s.hours} 小時）</div>
-      <a class="name" target="_blank" rel="noopener" href="${navUrl(it.from,s,day.mode)}">${stIcon(s)} ${esc(s.name)} ↗</a>
-      <div class="small">${s.addr?esc(s.addr.slice(0,70)):s.status==='fail'?'找不到此地點，請改名稱或手動輸入座標':''}</div>
-      <div class="ctrl">
-        <input type="number" min="0.5" step="0.5" data-s="spot" data-id="${s.id}" data-k="hours" value="${s.hours}"><span class="small">小時</span>
-        <button data-a="up" data-id="${s.id}" title="上移">↑</button><button data-a="down" data-id="${s.id}" title="下移">↓</button>
-        <button data-a="coord" data-id="${s.id}" title="手動指定座標或貼上 Google 地圖網址">📍 修正位置</button>
-        <button data-a="delSpot" data-id="${s.id}">刪除</button></div></div></li>`}
-    const e=it.ep,lbl=e.kind==='airport'?`✈ ${esc(e.o.name)}（班機 ${esc(e.f.no)} ${fmt(dtMin(e.f.dep))} 起飛）`:`🏨 回住宿 ${esc(e.o.name)}`;
-    return `<li class="node"><div class="rail"><div class="dot f">${e.kind==='airport'?'✈':'🏨'}</div></div><div class="body">
-      ${legHtml(it.from,e.o,it.leg)}<div class="time">${fmt(it.arrive)} 抵達</div><div class="name">${lbl}</div>
-      ${it.slack!=null?`<div class="small">距離最晚抵達時間尚有 ${fmtLeg(Math.round(it.slack))}</div>`:''}</div></li>`;
-  }).join('');
-  const route=dayRouteUrl(day);
-  $('#dayArea').innerHTML=`
-  <div class="card">
-    <div class="row">
-      <label>日期<input type="date" data-s="day" data-id="${day.id}" data-k="date" value="${esc(day.date)}"></label>
-      <label class="grow">住宿地點（動線起點） ${stIcon(day.hotel)}
-        ${field('day',day.id,'hotel.name',day.hotel.name,'placeholder="例：新宿 華盛頓飯店"')}</label>
-      <label>出發時間<input type="time" data-s="day" data-id="${day.id}" data-k="start" value="${day.start}"></label>
-      <label>移動方式<select data-s="day" data-id="${day.id}" data-k="mode">${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${day.mode===k?'selected':''}>${v.i} ${v.n}</option>`).join('')}</select></label>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <label style="flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)"><input type="checkbox" data-s="day" data-id="${day.id}" data-k="auto" ${day.auto?'checked':''}> 自動排序</label>
-      <label style="flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)"><input type="checkbox" data-s="day" data-id="${day.id}" data-k="round" ${day.round?'checked':''}> 最後回住宿地點</label>
-      <button data-a="optNow" style="margin-left:auto">⚡ 立即排序</button>
-      ${S.days.length>1?`<button data-a="delDay" data-id="${day.id}">刪除這天</button>`:''}
-    </div>
-    <hr style="border:none;border-top:1px solid var(--line);margin:12px 0">
-    <div class="row">
-      <input id="newName" class="grow" placeholder="輸入景點名稱，按 Enter 加入" style="flex:3 1 220px">
-      <label style="flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink)">停留<input id="newHours" type="number" min="0.5" step="0.5" value="1" style="width:70px">小時</label>
-      <button class="primary" data-a="addSpot">＋ 加入景點</button>
-    </div>
-  </div>
-  ${dayFl.length?`<div class="info">${dayFl.map(x=>`✈ ${DIRS[x.f.dir]||''}${x.k}：${esc(x.f.no||'班機')} ${esc(x.f.from.name)} → ${esc(x.f.to.name)}｜${esc(x.f.dep.slice(11,16))} 起飛 / ${esc(x.f.arr.slice(11,16))} 抵達`).join('<br>')}</div>`:''}
-  ${P.warn?`<div class="warn">⚠️ ${esc(P.warn)}</div>`:''}
-  <div class="grid">
-    <div class="card"><h2>📅 當日動線${route?`<a class="btn primary" style="margin-left:auto" target="_blank" rel="noopener" href="${route.url}">▶ 整天路線導航</a>`:''}</h2>
-      ${route&&route.warn?'<div class="small">Google 地圖網址最多帶 9 個中途點，整天導航僅含前 9 個，其餘請逐點導航。</div>':''}
-      ${day.spots.length?`<ul class="tl">${nodes}</ul>`:'<div class="empty">還沒有景點，從上方加入第一個吧</div>'}
-      <div class="small" style="margin-top:8px">移動時間為直線距離換算的估計值；點景點名稱或「開啟 Google 地圖導航」即可從上一個地點接續導航。</div></div>
-    <div class="card"><h2>🗺 路線示意</h2>${sketch(day,P)||'<div class="empty">需要住宿與至少一個景點完成定位後才會顯示</div>'}</div>
-  </div>`;
-}
-
-function renderTabs(){
-  $('#tabs').innerHTML=S.days.map((d,i)=>`<button class="tab ${i===S.cur?'on':''}" data-a="tab" data-i="${i}">第 ${i+1} 天${d.date?' · '+d.date.slice(5):''}</button>`).join('')+`<button class="tab" data-a="addDay">＋ 新增一天</button>`;
-}
-function syncRoot(){
-  const set=(id,v)=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v??''};
-  set('#tripName',S.name);set('#region',S.region);
-  document.querySelectorAll('#settings [data-k]').forEach(el=>{if(document.activeElement!==el)el.value=S[el.dataset.k]??''});
-}
-function render(){
-  S.cur=Math.min(S.cur,S.days.length-1);
-  syncRoot();renderFlights();renderTabs();renderDay();
-}
-
-/* ---------- 事件 ---------- */
+/* ====================== v4 介面 ====================== */
+let TAB='plan',sheet=null;
+const WK=['日','一','二','三','四','五','六'];
+const dowOf=d=>d?WK[new Date(d+'T00:00:00').getDay()]:'';
+const md=d=>d?d.slice(5).replace('-','/'):'';
+const short=n=>String(n||'').split(/[,，]/)[0];
+const hrsTxt=h=>h<1?`${Math.round(h*60)} 分鐘`:`${+h.toFixed(1)} 小時`;
+const stIcon=o=>has(o)?'':o.status==='loading'?'⏳ ':o.status==='fail'?'⚠️ ':'';
+const getPath=(o,k)=>k.split('.').reduce((a,x)=>a&&a[x],o);
+const anchorPt=()=>{const d=curDay();if(has(d.hotel))return d.hotel;const s=d.spots.filter(has);return s.length?s[s.length-1]:null};
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function getObj(s,id){
   if(s==='root')return S;
   if(s==='day')return S.days.find(d=>d.id===id);
   if(s==='flight')return S.flights.find(f=>f.id===id);
   if(s==='spot'){for(const d of S.days){const x=d.spots.find(z=>z.id===id);if(x)return x}}
 }
+
+/* ---------- 搜尋地點（按下搜尋才送出，符合 Nominatim 使用規範） ---------- */
+function searchPlaces(q,near){
+  const d=parseCoord(q);
+  if(d)return Promise.resolve([{name:'指定座標',addr:`${d.lat}, ${d.lng}`,lat:d.lat,lng:d.lng}]);
+  const full=q+(S.region&&!near?' '+S.region:'');
+  const job=async()=>{
+    let out=[];
+    if(S.gkey){
+      try{const j=await (await fetch(`https://maps.googleapis.com/maps/api/geocode/json?address=${enc(full)}&language=zh-TW&key=${enc(S.gkey)}`)).json();
+        out=(j.results||[]).slice(0,6).map(x=>({name:short(x.formatted_address),addr:x.formatted_address,lat:x.geometry.location.lat,lng:x.geometry.location.lng}))}catch(e){}
+    }
+    if(!out.length){
+      let vb='';if(near){const k=.6;vb=`&viewbox=${near.lng-k},${near.lat+k},${near.lng+k},${near.lat-k}`}
+      try{const j=await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=zh-TW&q=${enc(full)}${vb}`)).json();
+        out=j.map(x=>({name:x.name||short(x.display_name),addr:x.display_name,lat:+x.lat,lng:+x.lon}))}catch(e){out=null}
+      await sleep(1100);
+    }
+    return out;
+  };
+  const p=chain.then(job);chain=p.catch(()=>{});return p;
+}
+
+/* ---------- 畫面元件 ---------- */
+const pills=()=>`<div class="pills">${S.days.map((d,i)=>`<button class="pill ${i===S.cur?'on':''}" data-a="tabDay" data-i="${i}"><b>Day ${i+1}</b><span>${d.date?md(d.date)+' 週'+dowOf(d.date):'未設日期'}</span></button>`).join('')}<button class="pill add" data-a="addDay" aria-label="新增一天">＋</button></div>`;
+const legHtml=(from,to,leg,mode)=>`<div class="legrow"><div class="leg"><span>${MODES[mode].i} ${leg==null?'尚無座標，暫估 20 分':'約 '+fmtLeg(leg)}</span><a class="go" target="_blank" rel="noopener" href="${navUrl(from,to,mode)}">導航 ›</a></div></div>`;
+
+function viewPlan(){
+  const day=curDay(),P=plan(day);
+  const fresh=!day.hotel.name&&!day.spots.length&&S.days.length===1&&!S.flights.length;
+  const fl=[...flightsArr(day).map(f=>({f,k:'抵達'})),...flightsDep(day).map(f=>({f,k:'起飛'}))];
+  const hero=fresh?`<section class="card hero"><h2>開始規劃你的旅程 ✨</h2><p>① 設定今天住的地方　② 搜尋並加入景點<br>③ 到「班機」分頁輸入航班號，時刻會自動帶入</p><button class="btn primary" data-a="pickHotel">🏨 先設定住宿地點</button></section>`:'';
+  const head=`<section class="card">
+    <div class="hrow">
+      <label>📅<input type="date" data-s="day" data-id="${day.id}" data-k="date" value="${esc(day.date)}"></label>
+      <label>🕘<input type="time" data-s="day" data-id="${day.id}" data-k="start" value="${esc(day.start)}"></label>
+    </div>
+    <button class="stay" data-a="pickHotel"><span class="ic">🏨</span><div><small>住宿（路線起點）</small><b>${stIcon(day.hotel)}${esc(day.hotel.name||'點此設定住宿地點')}</b></div><span class="go">›</span></button>
+    <div class="seg">${Object.entries(MODES).map(([k,v])=>`<button class="${day.mode===k?'on':''}" data-a="mode" data-v="${k}">${v.i} ${v.n}</button>`).join('')}</div>
+    <div class="chips">
+      <button class="chip ${day.auto?'on':''}" data-a="toggle" data-k="auto">✨ 自動排序</button>
+      <button class="chip ${day.round?'on':''}" data-a="toggle" data-k="round">↩ 最後回住宿</button>
+      ${S.days.length>1?`<button class="chip" data-a="delDay" data-id="${day.id}">🗑 刪除這天</button>`:''}
+    </div></section>`;
+  const tickets=fl.map(x=>`<div class="ticket"><span class="ic">${x.f.dir==='back'?'🛬':'🛫'}</span><div><b>${DIRS[x.f.dir]||''}${x.k} · ${esc(x.f.no||'班機')}</b><small>${esc(short(x.f.from.name))} ${esc(x.f.depT)} → ${esc(short(x.f.to.name))} ${esc(x.f.arrT)}</small></div></div>`).join('');
+  const body=P.items.filter(it=>it.type!=='end');
+  const endIt=P.items.find(it=>it.type==='end');
+  let html=body.map((it,idx)=>{
+    if(it.type==='start')return `<div class="node first"><i class="num h">🏨</i><div class="spot plain"><b>${fmt(it.time)} 從住宿出發</b><small>${esc(day.hotel.name||'尚未設定住宿地點')}${P.arrNote?' · 已配合班機 '+esc(P.arrNote.no)+' 落地時間順延':''}</small></div></div>`;
+    const s=it.s;
+    return legHtml(it.from,s,it.leg,day.mode)+`<div class="node"><i class="num">${it.i+1}</i><div class="spot">
+      <div class="spot-top"><div class="spot-t"><b>${stIcon(s)}${esc(s.name)}</b><small>${fmt(it.arrive)} – ${fmt(it.leave)}</small></div><button class="more" data-a="spotMenu" data-id="${s.id}" aria-label="更多">⋯</button></div>
+      ${s.status==='fail'&&!has(s)?'<div class="spot-sub bad">找不到這個地點，請點「⋯」→「重新搜尋位置」</div>':s.addr?`<div class="spot-sub">${esc(s.addr)}</div>`:''}
+      <div class="stepper"><button data-a="hrs" data-id="${s.id}" data-d="-0.5" aria-label="減少">−</button><span>停留 ${hrsTxt(s.hours)}</span><button data-a="hrs" data-id="${s.id}" data-d="0.5" aria-label="增加">＋</button></div>
+    </div></div>`;
+  }).join('');
+  html+=`<div class="node ${endIt?'':'last'}"><i class="num p">＋</i><button class="addspot" data-a="addSpotSheet">新增景點</button></div>`;
+  if(endIt){
+    const e=endIt.ep,air=e.kind==='airport';
+    html+=legHtml(endIt.from,e.o,endIt.leg,day.mode)+`<div class="node last"><i class="num e">${air?'✈':'🏨'}</i><div class="spot plain"><b>${air?'前往 '+esc(short(e.o.name)):'回住宿 '+esc(short(e.o.name))}</b><small>${fmt(endIt.arrive)} 抵達${air?`（班機 ${esc(e.f.no)} ${fmt(dtMin(e.f.dep))} 起飛）`:''}${endIt.slack!=null?` · 距離最晚抵達尚有 ${fmtLeg(Math.round(endIt.slack))}`:''}</small></div></div>`;
+  }
+  return pills()+hero+head+tickets+(P.warn?`<div class="warn">⚠️ ${esc(P.warn)}</div>`:'')+`<div class="tl">${html}</div><p class="small" style="margin:14px 4px">交通時間是依直線距離換算的估計值；按「導航」會在 Google 地圖開啟，從上一個地點接續導航。</p>`;
+}
+
+function flightCard(f){
+  return `<button class="fc" data-a="editFlight" data-id="${f.id}">
+    <div class="fc-top"><b>${esc(f.no||'未填航班號')}</b><span>${f.date?md(f.date)+' 週'+dowOf(f.date):'未填日期'}</span></div>
+    <div class="fc-main"><div><strong>${esc(f.depT||'--:--')}</strong><small>${esc(short(f.from.name)||'出發機場')}</small></div><div class="fc-mid">✈</div><div><strong>${esc(f.arrT||'--:--')}${+f.plus?`<sup> +${+f.plus}</sup>`:''}</strong><small>${esc(short(f.to.name)||'抵達機場')}</small></div></div></button>`;
+}
+function viewFlights(){
+  const sec=d=>{const l=S.flights.filter(f=>f.dir===d).sort((a,b)=>(a.dep||'').localeCompare(b.dep||''));
+    return `<div class="sec">${d==='out'?'🛫':'🛬'}&nbsp;${DIRS[d]}<span>${l.length} 段</span></div>${l.map(flightCard).join('')}<button class="addspot" style="margin-top:2px" data-a="addFlight" data-dir="${d}">＋ 新增${DIRS[d]}班機</button>`};
+  return sec('out')+sec('back')+`<p class="small" style="margin:18px 4px">輸入航班號與日期後按「自動查詢」，會帶入機場與時刻（需先在「設定」填入航班查詢金鑰）。有轉機就在同一方向多新增一段。起飛當天的行程會以機場為終點並檢查是否趕得上；抵達當天會順延出發時間。</p>`;
+}
+function viewMap(){return pills()+`<div id="map"></div><p class="small" id="mapnote" style="margin:8px 4px">點標記可導航；虛線是依序連接的示意路線，不是實際道路。</p>`}
+function viewSettings(){
+  return `<section class="card set">
+    <h3>搜尋</h3>
+    <label>地區提示（讓搜尋更準，例：日本 東京）</label><input data-s="root" data-k="region" placeholder="日本 東京">
+  </section>
+  <section class="card set">
+    <h3>班機自動查詢</h3>
+    <label>服務</label><select data-s="root" data-k="fprov"><option value="rapid">RapidAPI（AeroDataBox）</option><option value="market">API.Market（AeroDataBox）</option></select>
+    <label>API 金鑰</label><input type="password" data-s="root" data-k="fkey" placeholder="貼上你的金鑰" autocomplete="off">
+    <p>金鑰只存在這支手機的瀏覽器裡。到 <a href="https://rapidapi.com/aedbx-aedbx/api/aerodatabox" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:underline">RapidAPI AeroDataBox</a> 訂閱免費的 Basic 方案即可取得。</p>
+  </section>
+  <section class="card set">
+    <h3>機場緩衝時間</h3>
+    <div class="g2"><div><label>出境：提前抵達（小時）</label><input type="number" step="0.5" min="0" data-s="root" data-k="airportBuf"></div>
+    <div><label>入境：落地後出關（小時）</label><input type="number" step="0.5" min="0" data-s="root" data-k="arriveBuf"></div></div>
+  </section>
+  <section class="card set">
+    <h3>進階</h3>
+    <label>Google Geocoding API 金鑰（選填，留空用免費的 OpenStreetMap）</label><input type="password" data-s="root" data-k="gkey" placeholder="AIza..." autocomplete="off">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" data-a="relocate">重新定位全部地點</button>
+      <button class="btn" data-a="export">匯出備份</button>
+      <button class="btn" data-a="import">匯入備份</button>
+    </div>
+    <div style="margin-top:12px"><button class="btn danger" data-a="reset">清除所有資料</button></div>
+  </section>`;
+}
+
+/* ---------- 地圖 ---------- */
+function sketch(day){
+  const pts=[];
+  if(has(day.hotel))pts.push({o:day.hotel,l:'🏨',c:'#17262b'});
+  day.spots.forEach((s,i)=>{if(has(s))pts.push({o:s,l:String(i+1),c:'#0f8b7d'})});
+  const ep=endPoint(day);if(ep&&has(ep.o))pts.push({o:ep.o,l:ep.kind==='airport'?'✈':'🏨',c:'#2563eb'});
+  if(pts.length<2)return '';
+  const lat0=pts.reduce((a,p)=>a+p.o.lat,0)/pts.length,kx=Math.cos(lat0*Math.PI/180);
+  const xs=pts.map(p=>p.o.lng*kx),ys=pts.map(p=>-p.o.lat);
+  const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+  const W=320,H=300,pad=26,sc=Math.min((W-2*pad)/((mxx-mnx)||1e-6),(H-2*pad)/((mxy-mny)||1e-6));
+  const X=i=>pad+(xs[i]-mnx)*sc+((W-2*pad)-(mxx-mnx)*sc)/2,Y=i=>pad+(ys[i]-mny)*sc+((H-2*pad)-(mxy-mny)*sc)/2;
+  const path=pts.map((_,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(i).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#eef3f1"><path d="${path}" fill="none" stroke="#0f8b7d" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>`+
+    pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(i)}" r="12" fill="${p.c}"/><text x="${X(i)}" y="${Y(i)+4}" text-anchor="middle" fill="#fff" font-size="11">${p.l}</text>`).join('')+`</svg>`;
+}
+let MAP=null,LP=null;
+function ensureLeaflet(){
+  if(window.L)return Promise.resolve(true);
+  if(LP)return LP;
+  LP=new Promise(res=>{
+    const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload=()=>res(true);s.onerror=()=>{LP=null;res(false)};document.head.appendChild(s);
+  });
+  return LP;
+}
+async function drawMap(){
+  const el=$('#map');if(!el)return;
+  const day=curDay(),ep=endPoint(day),pts=[];
+  if(has(day.hotel))pts.push({o:day.hotel,l:'🏨',c:'h'});
+  day.spots.forEach((s,i)=>{if(has(s))pts.push({o:s,l:String(i+1),c:''})});
+  if(ep&&has(ep.o))pts.push({o:ep.o,l:ep.kind==='airport'?'✈':'🏨',c:'e'});
+  if(!pts.length){el.style.height='auto';el.innerHTML='<div class="empty">這一天還沒有已定位的地點。<br>到「行程」分頁新增住宿與景點。</div>';return}
+  const ok=await ensureLeaflet();
+  if(TAB!=='map'||$('#map')!==el)return;
+  if(!ok){el.style.height='auto';el.innerHTML=sketch(day);const n=$('#mapnote');if(n)n.textContent='地圖圖磚載入失敗（可能是網路問題），改顯示示意圖。';return}
+  if(MAP){try{MAP.remove()}catch(e){}MAP=null}
+  MAP=L.map(el,{zoomControl:false});
+  L.control.zoom({position:'bottomright'}).addTo(MAP);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
+  const ll=pts.map(p=>[p.o.lat,p.o.lng]);
+  L.polyline(ll,{color:'#0f8b7d',weight:4,opacity:.85,dashArray:'8 8'}).addTo(MAP);
+  pts.forEach(p=>{
+    const m=L.marker([p.o.lat,p.o.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${p.c}">${p.l}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(MAP);
+    m.bindPopup(`<b>${esc(p.o.name)}</b><br><a target="_blank" rel="noopener" href="${navUrl(null,p.o,day.mode)}" style="color:#0f8b7d">導航到這裡 ›</a>`);
+  });
+  MAP.fitBounds(ll,{padding:[40,40],maxZoom:16});
+}
+
+/* ---------- 底部整天導航列 ---------- */
+function renderFab(){
+  const f=$('#fab');
+  if(TAB!=='plan'){f.hidden=true;return}
+  const day=curDay(),r=dayRouteUrl(day);
+  if(!r){f.hidden=true;return}
+  f.hidden=false;
+  f.innerHTML=(r.warn?'<small>Google 地圖最多帶 9 個中途點，整天導航僅含前 9 站</small>':'')+`<a target="_blank" rel="noopener" href="${r.url}">▶ 開始整天導航 · ${day.spots.length} 站</a>`;
+}
+
+/* ---------- 底部彈出視窗 ---------- */
+function sheetHtml(){
+  const g=sheet;
+  if(g.type==='place'){
+    const t={spot:'新增景點',hotel:'設定住宿地點',fix:'重新搜尋位置'}[g.kind];
+    const hrs=g.kind==='spot'?`<label>預計停留</label><div class="chips">${[0.5,1,1.5,2,3,4].map(h=>`<button class="chip ${g.hours===h?'on':''}" data-a="setHrs" data-h="${h}">${hrsTxt(h)}</button>`).join('')}</div>`:'';
+    return `<div class="grab"></div><h3>${t}</h3>
+      <div class="search"><input id="q" placeholder="${g.kind==='hotel'?'搜尋飯店名稱或地址':'搜尋景點、餐廳、地址…'}" enterkeyhint="search" autocomplete="off" value="${esc(g.q||'')}"><button class="primary" data-a="doSearch">搜尋</button></div>
+      ${hrs}<div id="results" style="margin-top:10px"></div>
+      <details><summary>找不到想要的？</summary><div class="menu">${g.kind!=='fix'?'<button data-a="addText">只用文字加入，之後再定位</button>':''}<button data-a="pasteCoord">貼上座標或 Google 地圖網址</button></div></details>`;
+  }
+  if(g.type==='spotMenu'){
+    const s=getObj('spot',g.id);if(!s)return '';
+    const sp=curDay().spots,i=sp.indexOf(s);
+    return `<div class="grab"></div><h3>${esc(s.name)}</h3><div class="menu">
+      <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(ref(s))}">🗺 在 Google 地圖查看</a>
+      ${i>0?'<button data-a="move" data-d="-1">⬆ 上移</button>':''}
+      ${i<sp.length-1?'<button data-a="move" data-d="1">⬇ 下移</button>':''}
+      <button data-a="rename">✏️ 修改名稱</button>
+      <button data-a="refind">🔎 重新搜尋位置</button>
+      <button class="red" data-a="delSpot">🗑 刪除這個景點</button></div>`;
+  }
+  if(g.type==='flight'){
+    const f=getObj('flight',g.id);if(!f)return '';
+    const D=(k,ph,extra='')=>`<input data-s="flight" data-id="${f.id}" data-k="${k}" placeholder="${ph}" ${extra}>`;
+    const q=f.no?`https://www.google.com/search?q=${enc(f.no+' '+(f.date||'')+' flight')}`:'';
+    return `<div class="grab"></div><h3>${DIRS[f.dir]||''}班機</h3>
+      <div class="g2"><div><label>航班號</label>${D('no','BR198','autocapitalize="characters" autocomplete="off"')}</div>
+      <div><label>起飛日期</label><input type="date" data-s="flight" data-id="${f.id}" data-k="date"></div></div>
+      <button class="btn primary full" style="margin-top:12px" data-a="lookup">⚡ 自動查詢班機時刻</button>
+      <div id="sheetMsg" class="small" style="margin:6px 2px;min-height:18px"></div>
+      <div class="g2"><div><label>出發機場</label>${D('from.name','桃園國際機場')}</div>
+      <div><label>起飛時間（當地）</label><input type="time" data-s="flight" data-id="${f.id}" data-k="depT"></div>
+      <div><label>抵達機場</label>${D('to.name','成田國際機場')}</div>
+      <div><label>抵達時間（當地）</label><input type="time" data-s="flight" data-id="${f.id}" data-k="arrT"></div></div>
+      <label>抵達日期</label><select data-s="flight" data-id="${f.id}" data-k="plus"><option value="0">同一天</option><option value="1">隔天 (+1)</option><option value="2">+2 天</option></select>
+      <div style="display:flex;gap:8px;margin-top:16px"><button class="btn danger" data-a="delFlight">刪除</button>${q?`<a class="btn" target="_blank" rel="noopener" href="${q}">🔍 用 Google 查</a>`:''}<button class="btn primary" style="margin-left:auto" data-a="closeSheet">完成</button></div>`;
+  }
+  return '';
+}
+function showSheet(){
+  $('#sheet').innerHTML=sheetHtml();
+  $('#sheetWrap').hidden=false;
+  updateSheet();
+  const q=$('#q');if(q&&!q.value)q.focus();
+}
+function openSheet(o){sheet=o;showSheet()}
+function closeSheet(){
+  if(sheet&&sheet.type==='flight'){
+    const f=getObj('flight',sheet.id);
+    if(f&&!f.no&&!f.depT&&!f.arrT&&!f.from.name&&!f.to.name)S.flights=S.flights.filter(x=>x!==f);
+  }
+  sheet=null;$('#sheetWrap').hidden=true;refresh();
+}
+function updateSheet(){
+  if(!sheet||sheet.type!=='flight')return;
+  const f=getObj('flight',sheet.id);if(!f)return;
+  document.querySelectorAll('#sheet [data-s]').forEach(el=>{if(document.activeElement===el)return;const v=getPath(f,el.dataset.k);el.value=v==null?'':v});
+  const m=$('#sheetMsg');if(m)m.textContent=fmsg[f.id]||'';
+}
+function showResults(){
+  const box=$('#results');if(!box||!sheet)return;
+  const r=sheet.res;
+  if(r===undefined)box.innerHTML='';
+  else if(r==='loading')box.innerHTML='<div class="empty">搜尋中…</div>';
+  else if(r===null)box.innerHTML='<div class="empty">連線失敗，請檢查網路後再試</div>';
+  else if(!r.length)box.innerHTML='<div class="empty">找不到結果。試試加上城市名，或用下方的「只用文字加入」</div>';
+  else box.innerHTML=r.map((x,i)=>`<button class="res" data-a="pick" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.addr)}</small></button>`).join('');
+}
+async function doSearch(){
+  const inp=$('#q');if(!inp||!sheet||sheet.type!=='place')return;
+  const q=inp.value.trim();if(!q)return;
+  const my=sheet;my.q=q;my.res='loading';showResults();
+  const r=await searchPlaces(q,anchorPt());
+  if(sheet!==my)return;
+  my.res=r;showResults();inp.blur();
+}
+function applyPlace(r){
+  const day=curDay(),g=sheet,base={lat:r.lat,lng:r.lng,addr:r.addr,manual:true,status:'ok'};
+  if(g.kind==='spot'){day.spots.push({id:uid(),name:r.name,hours:g.hours,...base});toast('已加入 '+r.name)}
+  else if(g.kind==='hotel'){
+    const old=day.hotel.name;
+    Object.assign(day.hotel,{name:r.name,...base});
+    const i=S.days.indexOf(day);
+    for(let j=i+1;j<S.days.length;j++){const h=S.days[j].hotel;if(!h.name||h.name===old)Object.assign(h,{name:r.name,...base})}
+    toast('已設定住宿');
+  }else{const s=getObj('spot',g.id);if(s){Object.assign(s,base);toast('已更新位置')}}
+  closeSheet();
+}
+function addText(){
+  const inp=$('#q'),name=(inp&&inp.value.trim())||'';
+  if(!name){toast('請先輸入名稱');return}
+  const day=curDay();
+  if(sheet.kind==='spot'){const s={id:uid(),...blankPlace(name),hours:sheet.hours};day.spots.push(s);closeSheet();locate(s)}
+  else{Object.assign(day.hotel,blankPlace(name));closeSheet();locate(day.hotel)}
+}
+function pasteCoord(){
+  const v=prompt('輸入座標「緯度,經度」，例：35.6586,139.7454\n或貼上 Google 地圖網址（需含 @緯度,經度）：');
+  if(!v)return;
+  const c=parseCoord(v);
+  if(!c){alert('無法解析座標。短網址（goo.gl / maps.app.goo.gl）請先在瀏覽器打開，再複製網址列的完整網址。');return}
+  const inp=$('#q');
+  applyPlace({name:(inp&&inp.value.trim())||'自訂地點',addr:'手動座標',lat:c.lat,lng:c.lng});
+}
+
+/* ---------- 主繪製 ---------- */
+const subText=()=>{
+  const ds=S.days.map(d=>d.date).filter(Boolean).sort(),n=S.days.reduce((a,d)=>a+d.spots.length,0);
+  return (ds.length?md(ds[0])+(ds.length>1?' – '+md(ds[ds.length-1]):'')+' · ':'')+`${S.days.length} 天 · ${n} 個景點`;
+};
+function syncRoot(){document.querySelectorAll('[data-s="root"]').forEach(el=>{if(document.activeElement!==el)el.value=S[el.dataset.k]??''})}
+function render(){
+  S.cur=Math.min(S.cur,S.days.length-1);
+  const v=$('#view');
+  $('#sub').textContent=subText();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+  if(TAB==='set'){if(v.dataset.k!=='set'){v.innerHTML=viewSettings();v.dataset.k='set'}}
+  else{
+    const y=scrollY;v.dataset.k=TAB;
+    v.innerHTML=TAB==='plan'?viewPlan():TAB==='map'?viewMap():viewFlights();
+    scrollTo({top:y,behavior:'instant'});
+    const pl=v.querySelector('.pills'),on=v.querySelector('.pill.on');
+    if(pl&&on)pl.scrollLeft=on.offsetLeft-pl.clientWidth/2+on.clientWidth/2;
+  }
+  syncRoot();renderFab();
+  if(TAB==='map')drawMap();
+  updateSheet();
+}
+
+/* ---------- 事件 ---------- */
 document.addEventListener('change',e=>{
-  const el=e.target,s=el.dataset.s;if(!s)return;
+  const el=e.target;
+  if(el.id==='importFile'){
+    const f=el.files[0];if(!f)return;
+    f.text().then(t=>{try{const j=JSON.parse(t);if(!j.days)throw 0;S=j;S.cache=S.cache||{};S.fprov=S.fprov||'rapid';S.fkey=S.fkey||'';migrate();S.cur=0;refresh();toast('已匯入')}catch(_){alert('檔案格式不正確')}});
+    el.value='';return;
+  }
+  const s=el.dataset.s;if(!s)return;
   const o=getObj(s,el.dataset.id);if(!o)return;
   let v=el.type==='checkbox'?el.checked:el.value;
-  if(el.type==='number'){v=parseFloat(v);if(el.dataset.k==='hours')v=isFinite(v)&&v>=0.5?v:1;else v=isFinite(v)?v:0}
+  if(el.type==='number'){v=parseFloat(v);v=isFinite(v)?v:0}
   const keys=el.dataset.k.split('.'),last=keys.pop();let tgt=o;keys.forEach(k=>tgt=tgt[k]);
   tgt[last]=v;
   if(s==='flight'&&['date','depT','arrT','plus'].includes(last)){if(last==='plus')tgt.plus=parseInt(v)||0;syncFlight(o)}
@@ -451,57 +698,51 @@ document.addEventListener('change',e=>{
     refresh();if(v)locate(tgt);return;
   }
   if(s==='root'&&last==='region'){allPlaces().forEach(p=>{if(!p.manual){p.lat=null;p.lng=null;p.status=''}});refresh();allPlaces().forEach(p=>locate(p));return}
-  if(s==='day'&&last==='date'){const n=S.days.indexOf(o);}
   refresh();
 });
-function addSpot(){
-  const day=curDay(),n=$('#newName'),h=$('#newHours');
-  const name=n.value.trim();if(!name)return;
-  const s={id:uid(),...blankPlace(name),hours:Math.max(0.5,parseFloat(h.value)||1)};
-  day.spots.push(s);refresh();locate(s);
-  const nn=$('#newName');nn.value='';nn.focus();
-}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newName')addSpot()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();doSearch()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
-  const a=b.dataset.a,id=b.dataset.id,day=curDay();
-  if(a==='tab'){S.cur=+b.dataset.i;save();render()}
-  else if(a==='addDay'){S.days.push(newDay(S.days[S.days.length-1]));S.cur=S.days.length-1;refresh()}
-  else if(a==='delDay'){if(confirm('確定刪除這一天？')){S.days=S.days.filter(d=>d.id!==id);S.cur=0;refresh()}}
-  else if(a==='addSpot')addSpot();
-  else if(a==='delSpot'){day.spots=day.spots.filter(s=>s.id!==id);refresh()}
-  else if(a==='up'||a==='down'){
-    const i=day.spots.findIndex(s=>s.id===id),j=a==='up'?i-1:i+1;
-    if(j>=0&&j<day.spots.length){[day.spots[i],day.spots[j]]=[day.spots[j],day.spots[i]];day.auto=false;refresh()}
-  }
-  else if(a==='optNow'){const ok=day.hotel.name&&has(day.hotel);
-    if(!ok){alert('請先輸入並定位住宿地點（動線起點）');return}
-    day.auto=true;day.spots.concat(endPoint(day)?[endPoint(day).o]:[]).forEach(s=>locate(s));refresh()}
-  else if(a==='coord'){
-    const s=getObj('spot',id);
-    const v=prompt('輸入座標「緯度,經度」，例：35.6586,139.7454\n或貼上 Google 地圖網址（需含 @緯度,經度）：');
-    if(v){const c=parseCoord(v);if(c){s.lat=c.lat;s.lng=c.lng;s.manual=true;s.addr='手動座標';s.status='ok';refresh()}else alert('無法解析座標。短網址（goo.gl / maps.app.goo.gl）請先在瀏覽器打開，再複製網址列的完整網址。')}
-  }
-  else if(a==='lookup')lookupFlight(id);
-  else if(a==='addFlight'){
-    const dir=b.dataset.dir||'out';
-    const f={id:uid(),dir,no:'',date:'',depT:'',arrT:'',plus:0,from:blankPlace(),to:blankPlace(),dep:'',arr:''};
-    const outs=S.flights.filter(x=>x.dir==='out');
-    if(dir==='back'&&outs.length){f.from=JSON.parse(JSON.stringify(outs[outs.length-1].to));f.to=JSON.parse(JSON.stringify(outs[0].from))}
-    S.flights.push(f);refresh();
+  const a=b.dataset.a,id=b.dataset.id||(sheet&&sheet.id),day=curDay();
+  switch(a){
+    case 'nav':TAB=b.dataset.t;render();scrollTo({top:0,behavior:'instant'});break;
+    case 'tabDay':S.cur=+b.dataset.i;save();render();break;
+    case 'addDay':S.days.push(newDay(S.days[S.days.length-1]));S.cur=S.days.length-1;refresh();break;
+    case 'delDay':if(confirm('確定刪除這一天？')){S.days=S.days.filter(d=>d.id!==id);S.cur=0;refresh()}break;
+    case 'mode':day.mode=b.dataset.v;refresh();break;
+    case 'toggle':day[b.dataset.k]=!day[b.dataset.k];refresh();break;
+    case 'pickHotel':openSheet({type:'place',kind:'hotel',q:'',hours:1});break;
+    case 'addSpotSheet':openSheet({type:'place',kind:'spot',q:'',hours:1});break;
+    case 'spotMenu':openSheet({type:'spotMenu',id});break;
+    case 'hrs':{const s=getObj('spot',id);if(s){s.hours=Math.min(12,Math.max(0.5,(+s.hours||1)+parseFloat(b.dataset.d)));refresh()}break}
+    case 'closeSheet':closeSheet();break;
+    case 'doSearch':doSearch();break;
+    case 'pick':applyPlace(sheet.res[+b.dataset.i]);break;
+    case 'setHrs':sheet.hours=parseFloat(b.dataset.h);document.querySelectorAll('#sheet [data-a="setHrs"]').forEach(c=>c.classList.toggle('on',+c.dataset.h===sheet.hours));break;
+    case 'addText':addText();break;
+    case 'pasteCoord':pasteCoord();break;
+    case 'move':{const s=getObj('spot',id),i=day.spots.indexOf(s),j=i+parseInt(b.dataset.d);
+      if(s&&j>=0&&j<day.spots.length){[day.spots[i],day.spots[j]]=[day.spots[j],day.spots[i]];if(day.auto){day.auto=false;toast('已關閉自動排序，保留你調整的順序')}closeSheet()}break}
+    case 'rename':{const s=getObj('spot',id);const v=s&&prompt('景點名稱：',s.name);
+      if(v&&v.trim()){s.name=v.trim();if(!s.manual){s.lat=null;s.lng=null;s.status='';s.addr='';closeSheet();locate(s)}else closeSheet()}break}
+    case 'refind':{const s=getObj('spot',id);if(s){openSheet({type:'place',kind:'fix',id:s.id,q:s.name});doSearch()}break}
+    case 'delSpot':day.spots=day.spots.filter(s=>s.id!==id);closeSheet();break;
+    case 'editFlight':openSheet({type:'flight',id});break;
+    case 'addFlight':{
+      const dir=b.dataset.dir||'out';
+      const f={id:uid(),dir,no:'',date:'',depT:'',arrT:'',plus:0,from:blankPlace(),to:blankPlace(),dep:'',arr:''};
+      const outs=S.flights.filter(x=>x.dir==='out');
+      if(dir==='back'&&outs.length){f.from=JSON.parse(JSON.stringify(outs[outs.length-1].to));f.to=JSON.parse(JSON.stringify(outs[0].from))}
+      S.flights.push(f);save();render();openSheet({type:'flight',id:f.id});break}
+    case 'delFlight':if(confirm('刪除這班飛機？')){S.flights=S.flights.filter(f=>f.id!==id);closeSheet()}break;
+    case 'lookup':lookupFlight(id);break;
+    case 'relocate':allPlaces().forEach(p=>{if(!p.manual){p.lat=null;p.lng=null;p.status=''}});S.cache={};refresh();allPlaces().forEach(p=>locate(p,true));toast('重新定位中…');break;
+    case 'export':{const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+      const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=(S.name||'trip')+'.json';l.click();break}
+    case 'import':$('#importFile').click();break;
+    case 'reset':if(confirm('確定清除這支手機上的所有行程資料？（無法復原，建議先匯出備份）')){try{localStorage.removeItem(KEY)}catch(_){}location.reload()}break;
   }
 });
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a="delFlight"]');if(b){S.flights=S.flights.filter(f=>f.id!==b.dataset.id);refresh()}});
-$('#relocate').onclick=()=>{allPlaces().forEach(p=>{if(!p.manual){p.lat=null;p.lng=null;p.status=''}});S.cache={};refresh();allPlaces().forEach(p=>locate(p,true))};
-$('#exportBtn').onclick=()=>{
-  const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(S.name||'trip')+'.json';a.click();
-};
-$('#importBtn').onclick=()=>$('#importFile').click();
-$('#importFile').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{try{const j=JSON.parse(t);if(!j.days)throw 0;S=j;S.cache=S.cache||{};migrate();S.cur=0;refresh()}catch(_){alert('檔案格式不正確')}});
-};
 
 render();
 refresh();
