@@ -237,8 +237,8 @@ function legMin(a,b,mode){
 const fmtLeg=m=>m==null?'時間未知':(m>=60?`${Math.floor(m/60)} 小時 ${m%60} 分`:`${m} 分`);
 
 /* ---------- 班機 ---------- */
-const flightsDep=day=>S.flights.filter(f=>f.dep&&day.date&&f.dep.slice(0,10)===day.date).sort((a,b)=>a.dep.localeCompare(b.dep));
-const flightsArr=day=>S.flights.filter(f=>f.arr&&day.date&&f.arr.slice(0,10)===day.date).sort((a,b)=>a.arr.localeCompare(b.arr));
+const flightsDep=day=>S.flights.filter(f=>f.dir==='back'&&f.dep&&day.date&&f.dep.slice(0,10)===day.date).sort((a,b)=>a.dep.localeCompare(b.dep));
+const flightsArr=day=>S.flights.filter(f=>f.dir==='out'&&f.arr&&day.date&&f.arr.slice(0,10)===day.date).sort((a,b)=>a.arr.localeCompare(b.arr));
 function endPoint(day){
   const d=flightsDep(day)[0];
   if(d&&d.from.name)return {o:d.from,kind:'airport',f:d};
@@ -432,7 +432,7 @@ function viewPlan(){
       <button class="chip ${day.round?'on':''}" data-a="toggle" data-k="round">↩ 最後回住宿</button>
       ${S.days.length>1?`<button class="chip" data-a="delDay" data-id="${day.id}">🗑 刪除這天</button>`:''}
     </div></section>`;
-  const tickets=fl.map(x=>`<div class="ticket"><span class="ic">${x.f.dir==='back'?'🛬':'🛫'}</span><div><b>${DIRS[x.f.dir]||''}${x.k} · ${esc(x.f.no||'班機')}</b><small>${esc(short(x.f.from.name))} ${esc(x.f.depT)} → ${esc(short(x.f.to.name))} ${esc(x.f.arrT)}</small></div></div>`).join('');
+  const tickets=fl.map(x=>`<div class="ticket"><span class="ic">${x.k==='抵達'?'🛬':'🛫'}</span><div><b>${x.k==='抵達'?'去程班機 '+esc(x.f.no||'')+' 落地':'回程班機 '+esc(x.f.no||'')+' 起飛'}</b><small>${x.k==='抵達'?esc(short(x.f.to.name))+' '+esc(x.f.arrT)+' 抵達（從 '+esc(short(x.f.from.name))+' '+esc(x.f.depT)+' 出發）':esc(short(x.f.from.name))+' '+esc(x.f.depT)+' 起飛 → '+esc(short(x.f.to.name))}</small></div></div>`).join('');
   const body=P.items.filter(it=>it.type!=='end');
   const endIt=P.items.find(it=>it.type==='end');
   let html=body.map((it,idx)=>{
